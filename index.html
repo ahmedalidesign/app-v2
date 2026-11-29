@@ -322,6 +322,9 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 
 /* ================= أدوات ================= */
 const $ = s => document.querySelector(s);
+// داخل تطبيق الأندرويد: جسر للمزايا الأصلية (إشعارات، مشاركة، حفظ ملفات، فتح روابط خارجية)
+const NATIVE = window.AndroidApp || null;
+function openExt(url) { if (NATIVE) { try { NATIVE.openExternal(url); return; } catch (e) {} } window.open(url, '_blank'); }
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const num = n => Number(n || 0).toLocaleString('en-US');
@@ -571,14 +574,29 @@ function backupNudge() {
 }
 // ملخص صغير بيتخزن عشان الـ Service Worker يقدر يبعت إشعار والبرنامج مقفول
 function syncSummary() {
-  if (!('caches' in window)) return;
   const s = { gymName: db.settings.gymName, soonDays: db.settings.soonDays, notify: !!db.settings.notify, players: db.players.filter(p => !p.stopped).map(p => ({ e: p.end })) };
+  if (NATIVE) { try { NATIVE.syncSummary(JSON.stringify(s)); } catch (e) {} }
+  if (!('caches' in window)) return;
   caches.open('gym-data').then(c => c.put('./__summary', new Response(JSON.stringify(s), { headers: { 'Content-Type': 'application/json' } }))).catch(() => {});
 }
 function markNotified(day) {
+  if (NATIVE) { try { NATIVE.markNotified(day); } catch (e) {} }
   if ('caches' in window) caches.open('gym-data').then(c => c.put('./__lastNotified', new Response(day))).catch(() => {});
 }
+function notifyGranted() {
+  if (NATIVE) { try { return NATIVE.notifyAllowed(); } catch (e) { return false; } }
+  return 'Notification' in window && Notification.permission === 'granted';
+}
+// طلب إذن الإشعارات من الأندرويد، والرد بييجي في onNativeNotifyPermission
+function nativeNotifyPermission() {
+  return new Promise(res => {
+    if (NATIVE.notifyAllowed()) return res(true);
+    window.onNativeNotifyPermission = g => { window.onNativeNotifyPermission = null; res(!!g); };
+    NATIVE.requestNotify();
+  });
+}
 async function registerPeriodic() {
+  if (NATIVE) return true; // التطبيق بيجدول التنبيه اليومي بنفسه
   try {
     const reg = await navigator.serviceWorker.ready;
     if (!('periodicSync' in reg)) return false;
@@ -598,7 +616,13 @@ async function sysNotify(title, body, tag) {
 }
 async function setToggle(key, el) {
   const v = el.checked;
-  if (key === 'notify' && v) {
+  if (key === 'notify' && v && NATIVE) {
+    if (!(await nativeNotifyPermission())) {
+      el.checked = false; Sound.play('error');
+      ask('يجب السماح بالإشعارات حتى تعمل.\nإذا رفضتها سابقاً: افتح إعدادات الهاتف ← التطبيقات ← البهائي كونغ فو ← الإشعارات، وفعّلها.', { ok: 'حسناً', cancel: null });
+      return;
+    }
+  } else if (key === 'notify' && v) {
     if (!('Notification' in window)) { el.checked = false; Sound.play('error'); ask('هذا الهاتف لا يدعم الإشعارات.', { ok: 'حسناً', cancel: null }); return; }
     const perm = await Notification.requestPermission();
     if (perm !== 'granted') {
@@ -614,10 +638,11 @@ async function setToggle(key, el) {
   toast(v ? 'تم التفعيل' : 'تم الإيقاف');
 }
 async function testNotif() {
-  if (!('Notification' in window) || Notification.permission !== 'granted' || !db.settings.notify) {
+  if (!notifyGranted() || !db.settings.notify) {
     Sound.play('error'); ask('فعّل "إشعارات الهاتف" أولاً من الزر أعلاه.', { ok: 'حسناً', cancel: null }); return;
   }
   const txt = alertText(alertLists()) || 'كل شيء على ما يرام، لا يوجد متأخرون 👌';
+  if (NATIVE) { try { NATIVE.notify(db.settings.gymName, txt); } catch (e) {} return; }
   const ok = await sysNotify(db.settings.gymName, txt, 'test');
   Sound.play('notify');
   if (!ok) ask('تعذّر إرسال الإشعار. جرّب فتح البرنامج من أيقونته على الشاشة الرئيسية.', { ok: 'حسناً', cancel: null });
@@ -729,7 +754,7 @@ function whatsNew() {
 function contactDev() {
   const wa = waDev(`مرحباً، أحتاج مساعدة في برنامج ${db.settings.gymName} (الإصدار ${APP_VERSION})`);
   if (!wa) { ask('رقم الدعم الفني غير متاح حالياً.', { ok: 'حسناً', cancel: null }); return; }
-  window.open(wa, '_blank');
+  openExt(wa);
 }
 
 /* ================= واتساب ================= */
@@ -750,7 +775,7 @@ function sendWa(id) {
   const msg = tpl.replace(/{الاسم}/g, p.name).replace(/{الجيم}/g, db.settings.gymName)
     .replace(/{التاريخ}/g, showDate(p.end)).replace(/{المبلغ}/g, p.price).replace(/{الأيام}/g, daysWord(st.days));
   p.lastReminded = todayStr(); save(); Sound.play('whoosh');
-  window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(msg), '_blank');
+  openExt('https://wa.me/' + ph + '?text=' + encodeURIComponent(msg));
   setTimeout(render, 300);
 }
 
@@ -903,7 +928,7 @@ function renderSettings() {
     <div class="list">
       ${swRow('sound', 'volume', 'lime', 'المؤثرات الصوتية', 'صوت مع كل ضغطة ونغمات للدفع والتنبيهات', s.sound !== false)}
       ${swRow('vibrate', 'vibrate', 'teal', 'الاهتزاز', 'اهتزاز خفيف مع الضغط والإشعارات', s.vibrate !== false)}
-      ${swRow('notify', 'bell', 'amber', 'إشعارات الهاتف', 'تنبيه يومي بالمتأخرين على شاشة الهاتف', !!s.notify && 'Notification' in window && Notification.permission === 'granted')}
+      ${swRow('notify', 'bell', 'amber', 'إشعارات الهاتف', 'تنبيه يومي بالمتأخرين على شاشة الهاتف', !!s.notify && notifyGranted())}
       ${row('bell', 'red', 'تجربة الإشعار', 'اعرض شكل الإشعار وصوته', 'testNotif()')}
     </div>
 
@@ -1119,6 +1144,14 @@ async function exportData(share) {
   db.settings.lastBackup = todayStr(); save();
   const json = JSON.stringify(db, null, 1);
   const name = `gym-backup-${todayStr()}.json`;
+  if (NATIVE) {
+    try {
+      if (share) NATIVE.shareFile(name, 'application/json', json, 'نسخة احتياطية - ' + db.settings.gymName);
+      else if (NATIVE.saveFile(name, 'application/json', json)) { toast('تم الحفظ في التنزيلات ← Bahaey'); Sound.play('success'); }
+      else throw new Error('save failed');
+    } catch (e) { ask('تعذّر حفظ النسخة الاحتياطية.', { ok: 'حسناً', cancel: null }); }
+    render(); return;
+  }
   const file = new File([json], name, { type: 'application/json' });
   if (share && navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: 'نسخة احتياطية - ' + db.settings.gymName }); render(); toast('تم إنشاء النسخة'); return; }
@@ -1205,6 +1238,14 @@ setInterval(checkLicense, 30 * 60 * 1000);
 
 /* ================= التشغيل ================= */
 function go(tab) { ui.tab = tab; closeModal(); render(); window.scrollTo(0, 0); }
+// زر الرجوع في الأندرويد: يقفل النوافذ الأول، وبعدها يرجع للرئيسية، وبعدها يخرج
+window.appBack = function () {
+  if ($('#dlg').classList.contains('open')) { ($('#dlgNo') || $('#dlgOk')).click(); return true; }
+  if ($('#modal').classList.contains('open')) { if (!forceModal) closeModal(); return true; }
+  if ($('#inotif').classList.contains('show')) { hideInNotif(); return true; }
+  if (ui.tab !== 'home') { go('home'); return true; }
+  return false;
+};
 document.querySelectorAll('nav.tabs button[data-tab]').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
 $('#splashName').textContent = db.settings.gymName;
 autoSnapshot();
