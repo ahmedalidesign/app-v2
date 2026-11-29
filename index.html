@@ -238,6 +238,41 @@ nav.tabs .fab::before{display:none}
 .feat div{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:9px 10px;font-size:12.5px;font-weight:700}
 .feat .ic{margin:0;width:30px;height:30px;border-radius:10px}
 .feat .ic svg{width:16px;height:16px}
+/* شاشة الترحيب: كلها تظهر من غير سكرول (above the fold) */
+.sheet.wc{max-height:100dvh;padding:8px 16px calc(14px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}
+.wc .grab{margin-bottom:8px}
+.wc .welcome-top .logo{width:50px;height:50px;border-radius:16px;margin:0 auto 6px}
+.wc .welcome-top .logo svg{width:30px;height:30px}
+.wc h3{font-size:17px;line-height:1.4}
+.wc .lead{font-size:12.5px;margin-top:0}
+.wc .days{margin-top:6px;font-size:12.5px;padding:3px 12px}
+.wc .feat{grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.wc .feat div{flex-direction:column;justify-content:center;text-align:center;gap:4px;padding:8px 4px;font-size:11.5px;line-height:1.3;border-radius:12px}
+.wc .feat .ic{width:26px;height:26px;border-radius:9px}
+.wc .feat .ic svg{width:14px;height:14px}
+.wc .note{margin-top:10px;padding:8px 12px;font-size:12px;line-height:1.6;gap:8px}
+.note.warn{border-color:rgba(255,184,77,.3);background:var(--amberbg);color:#ffd9a0}
+.note.warn b{color:var(--amber)}
+.wc .pricecard{margin-top:10px;padding:12px 14px}
+.wc .pricecard .amt{font-size:28px;line-height:1.25}
+.wc .btn.ipay{margin-top:10px;padding:10px}
+.wc .ipnote{font-size:11px;margin-top:6px;line-height:1.5}
+.wc .acts{margin-top:12px;display:grid;gap:8px}
+.wc .acts .btn{padding:11px}
+.iplinks{margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.iplinks a{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;gap:4px}
+.iplinks span{color:var(--faint)}
+@media (max-height:690px){
+  .wc .welcome-top .logo{width:40px;height:40px;border-radius:13px}
+  .wc .welcome-top .logo svg{width:24px;height:24px}
+  .wc .feat div{flex-direction:row;padding:6px;font-size:11px;gap:5px;justify-content:flex-start;text-align:right}
+  .wc .feat .ic{width:22px;height:22px}
+  .wc .ipnote{display:none}
+}
+@media (max-height:600px){
+  .wc .feat{display:none}
+  .wc .lead{display:none}
+}
 .welcome-top{text-align:center;padding-top:4px}
 .welcome-top .logo{width:72px;height:72px;border-radius:24px;margin:0 auto 10px}
 .welcome-top .logo svg{width:40px;height:40px}
@@ -295,6 +330,7 @@ const DEFAULTS = {
   gymName: 'أكاديمية البهائي',
   defaultPrice: 300,
   soonDays: 3,
+  notify: true,
   lastBackup: null,
   waLate: 'مرحباً {الاسم} 👋\nنودّ تذكيرك بأن اشتراكك في {الجيم} قد انتهى بتاريخ {التاريخ} (متأخر {الأيام}).\nقيمة التجديد {المبلغ} جنيه.\nبانتظارك 💪',
   waSoon: 'مرحباً {الاسم} 👋\nنودّ تذكيرك بأن اشتراكك في {الجيم} سينتهي بتاريخ {التاريخ}.\nقيمة التجديد {المبلغ} جنيه.\nشكراً لك 💪'
@@ -313,11 +349,11 @@ function load() {
   } catch (e) {}
   return { settings: { ...DEFAULTS }, players: [], payments: [] };
 }
-function save() {
+function persist() {
   try { localStorage.setItem(KEY, JSON.stringify(db)); }
   catch (e) { ask('حدثت مشكلة في الحفظ! أنشئ نسخة احتياطية فوراً من الإعدادات.', { ok: 'حسناً', cancel: null }); }
-  syncSummary();
 }
+function save() { persist(); syncSummary(); driveAutoSave(); }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 /* ================= أدوات ================= */
@@ -449,7 +485,7 @@ const Sound = {
     o.type = type; o.frequency.setValueAtTime(f, t0);
     if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(Math.min(vol * 2, 0.6), t0 + 0.012); // الصوت أعلى بمرتين
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     o.connect(g).connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.03);
   },
@@ -507,7 +543,7 @@ function openAlerts() {
   $('#bellBtn').classList.remove('ring');
   openModal(`<div class="profile"><div class="ic amber" style="width:48px;height:48px;border-radius:16px;margin:0">${ic('bell')}</div>
     <div class="info"><h3>التنبيهات</h3><div class="lead">${n ? n + ' تنبيه بحاجة إلى متابعة' : 'لا توجد تنبيهات'}</div></div></div>
-    ${a.backup ? `<div class="banner">${ic('shield')}<div class="t">${db.settings.lastBackup ? 'آخر نسخة احتياطية منذ ' + daysWord(diffDays(todayStr(), db.settings.lastBackup)) : 'لم تُنشئ نسخة احتياطية بعد'}</div><button onclick="exportData(true)">احفظ على Drive</button></div>` : ''}
+    ${a.backup ? `<div class="banner">${ic('shield')}<div class="t">${db.settings.lastBackup ? 'آخر نسخة احتياطية منذ ' + daysWord(diffDays(todayStr(), db.settings.lastBackup)) : 'لم تُنشئ نسخة احتياطية بعد'}</div><button onclick="backupNow()">احفظ على Drive</button></div>` : ''}
     ${a.late.length ? `<div class="sec" style="margin-top:6px"><h2>${H('alert', 'red', 'المتأخرون عن الدفع')} <span class="count red">${a.late.length}</span></h2></div><div class="list">${a.late.map(playerRow).join('')}</div>` : ''}
     ${a.soon.length ? `<div class="sec"><h2>${H('hourglass', 'amber', 'ينتهي قريباً')} <span class="count amber">${a.soon.length}</span></h2></div><div class="list">${a.soon.map(playerRow).join('')}</div>` : ''}
     ${!n ? emptyBox('check', 'green', 'كل شيء على ما يرام 👌 لا يوجد ما يحتاج إلى متابعة') : ''}`);
@@ -570,7 +606,7 @@ function openSnaps() {
 function backupNudge() {
   if (!$('#lock').hidden || $('#modal').classList.contains('open')) return;
   db.settings.lastNudge = todayStr(); save();
-  showInNotif('حان وقت النسخة الاحتياطية الأسبوعية', 'اضغط هنا لحفظها على Google Drive في ثوانٍ ☁️', () => exportData(true), 'cloud');
+  showInNotif('حان وقت النسخة الاحتياطية الأسبوعية', 'اضغط هنا لحفظها على Google Drive في ثوانٍ ☁️', () => backupNow(), 'cloud');
 }
 // ملخص صغير بيتخزن عشان الـ Service Worker يقدر يبعت إشعار والبرنامج مقفول
 function syncSummary() {
@@ -653,49 +689,125 @@ function waDev(text) {
   const lic = licRead(), ph = waPhone(lic.contact);
   return ph ? 'https://wa.me/' + ph + '?text=' + encodeURIComponent(text) : null;
 }
-function priceCard(lic) {
+// كم يوم مرّ من الفترة التجريبية (من أول مرة اتفتح فيها البرنامج)
+function trialDay(lic) { return Math.max(0, diffDays(todayStr(), lic.firstSeen || todayStr())); }
+// أول 3 أيام من التجربة: InstaPay رابط صغير. بعدها (وفي شاشة القفل): زر واضح.
+function priceCard(lic, forceButton) {
   if (!lic.price) return '';
+  const hasPay = /^https:\/\//.test(lic.instapay || '');
+  const wa = waDev(`مرحباً، أودّ تفعيل برنامج ${db.settings.gymName} 👋`);
+  const asLink = !forceButton && trialDay(lic) < 3;
+  let pay = '';
+  if (hasPay && asLink) {
+    pay = `<div class="iplinks"><a href="${esc(lic.instapay)}" target="_blank" rel="noopener">${ic('money', 'xs')} ادفع الآن عبر InstaPay</a>${wa ? `<span>·</span><a href="${wa}" target="_blank">أرسل الإيصال</a>` : ''}</div>`;
+  } else if (hasPay) {
+    pay = `<a class="btn ipay full" href="${esc(lic.instapay)}" target="_blank" rel="noopener">${ic('money')} ادفع عن طريق InstaPay</a>
+    <div class="ipnote">بعد التحويل، أرسل صورة الإيصال عبر واتساب وسيُفعَّل البرنامج فوراً</div>`;
+  }
   return `<div class="pricecard"><small>سعر التفعيل الكامل</small>
     <div class="amt">${num(lic.price)} <span>جنيه</span></div>
     <span class="tag">دفعة واحدة · دون اشتراك شهري</span>
-    ${/^https:\/\//.test(lic.instapay || '') ? `<a class="btn ipay full" href="${esc(lic.instapay)}" target="_blank" rel="noopener">${ic('money')} ادفع عن طريق InstaPay</a>
-    <div class="ipnote">بعد التحويل، أرسل صورة الإيصال عبر واتساب وسيُفعَّل البرنامج فوراً</div>` : ''}</div>`;
+    ${pay}</div>`;
 }
 function openWelcome() {
-  const lic = licRead();
+  const lic = licRead(), paid = lic.status === 'paid';
   const left = lic.until ? Math.max(0, diffDays(lic.until, todayStr())) : null;
   const wa = waDev(`مرحباً، أودّ تفعيل برنامج ${db.settings.gymName} 👋`);
+  const showWa = !paid && wa && trialDay(lic) >= 3;
   const f = (icon, color, t) => `<div><span class="ic ${color}">${ic(icon)}</span>${t}</div>`;
   openModal(`<div class="welcome-top">
       <div class="logo">${ic('dumbbell')}</div>
       <h3>مرحباً بك في ${esc(db.settings.gymName)} 👋</h3>
-      <div class="lead">للكونغ فو · بطل العالم<br>نظام إدارة اللاعبين والاشتراكات والدخل</div>
-      ${lic.status !== 'paid' && left !== null ? `<div class="days">${ic('clock', 'xs')} لديك فترة تجريبية مجانية مدتها ${daysWord(left)}</div>` : ''}
+      <div class="lead">للكونغ فو · بطل العالم</div>
+      ${!paid && left !== null ? `<div class="days">${ic('clock', 'xs')} ${trialDay(lic) === 0 ? 'لديك فترة تجريبية مجانية مدتها' : 'يتبقى من فترتك التجريبية'} ${daysWord(left)}</div>` : ''}
     </div>
     <div class="feat">
       ${f('users', 'teal', 'إدارة اللاعبين')}
       ${f('bell', 'amber', 'تنبيه بالمتأخرين')}
-      ${f('wa', 'green', 'تذكير عبر واتساب')}
+      ${f('wa', 'green', 'تذكير واتساب')}
       ${f('money', 'lime', 'الدخل الشهري')}
       ${f('shield', 'teal', 'نسخ احتياطي')}
       ${f('clock', 'red', 'يعمل دون إنترنت')}
     </div>
-    ${lic.status !== 'paid' ? `<div class="note" style="border-color:rgba(255,184,77,.3);background:var(--amberbg);color:#ffd9a0">${ic('edit')}<span><b style="color:var(--amber)">ملاحظة مهمة:</b> يمكنك طلب أي تعديلات على البرنامج خلال الفترة التجريبية فقط، وبعد التفعيل يُعتمد البرنامج بصيغته النهائية.</span></div>` : ''}
-    ${lic.status !== 'paid' ? priceCard(lic) : ''}
-    <button class="btn primary full" style="margin-top:16px" onclick="closeWelcome()">${ic('check')} ${lic.status === 'paid' ? 'لنبدأ' : 'ابدأ الفترة التجريبية'}</button>
-    ${lic.status !== 'paid' && wa ? `<a class="btn wa full" style="margin-top:8px" href="${wa}" target="_blank">${ic('wa')} أرسل صورة التحويل عبر واتساب</a>` : ''}`);
+    ${!paid ? `<div class="note warn">${ic('edit')}<span><b>ملاحظة مهمة:</b> طلب التعديلات متاح خلال الفترة التجريبية فقط، وبعد التفعيل يُعتمد البرنامج بصيغته النهائية.</span></div>` : ''}
+    ${!paid ? priceCard(lic) : ''}
+    <div class="acts">
+      <button class="btn primary full" onclick="closeWelcome()">${ic('check')} ${paid ? 'لنبدأ' : 'ابدأ الفترة التجريبية'}</button>
+      ${showWa ? `<a class="btn wa full" href="${wa}" target="_blank">${ic('wa')} أرسل صورة التحويل عبر واتساب</a>` : ''}
+    </div>`);
+  $('#sheet').classList.add('wc');
   Sound.play('whoosh');
 }
 function closeWelcome() {
   db.settings.welcomed = true; save(); closeModal();
+  ensureNotifyPermission();
   setTimeout(dailyAlert, 500);
+}
+// الإشعارات مفعّلة تلقائياً: نطلب الإذن مرة واحدة بعد رسالة الترحيب
+async function ensureNotifyPermission() {
+  if (!db.settings.notify || notifyGranted()) return;
+  try {
+    if (NATIVE) await nativeNotifyPermission();
+    else if ('Notification' in window && Notification.permission === 'default') { await Notification.requestPermission(); registerPeriodic(); }
+  } catch (e) {}
+  if (ui.tab === 'settings') render();
+}
+
+/* ================= Google Drive (داخل التطبيق) =================
+   ربط مرة واحدة بملف على Google Drive، وبعدها كل تعديل يتحفظ تلقائياً فوق نفس الملف. */
+function driveInfo() {
+  if (!NATIVE || !NATIVE.driveStatus) return { linked: false };
+  try { return JSON.parse(NATIVE.driveStatus()); } catch (e) { return { linked: false }; }
+}
+let driveT = null, driveManual = false;
+function driveAutoSave() {
+  if (!NATIVE || !NATIVE.driveWrite || !driveInfo().linked) return;
+  clearTimeout(driveT);
+  driveT = setTimeout(() => { try { NATIVE.driveWrite(JSON.stringify(db)); } catch (e) {} }, 3000);
+}
+window.onDriveSaved = ok => {
+  if (ok) {
+    db.settings.lastBackup = todayStr(); db.settings.lastDriveSync = Date.now(); persist();
+    if (driveManual) { toast('تم الحفظ على Google Drive'); Sound.play('success'); }
+  } else if (driveManual || !driveInfo().linked) {
+    ask(driveInfo().linked ? 'تعذّر الحفظ على Google Drive الآن، وسيُعاد المحاولة تلقائياً.' : 'انقطع الربط مع Google Drive.\nاضغط "ربط Google Drive" من الإعدادات لإعادة الربط.', { ok: 'حسناً', cancel: null });
+  }
+  driveManual = false;
+  if (ui.tab === 'settings' || ui.tab === 'home') render();
+};
+async function driveLinkAsk() {
+  if (!(await ask('سيُفتح منتقي الملفات:\n١. اضغط ☰ واختر Google Drive\n٢. اختر المجلد ثم اضغط "حفظ"\n\nبعدها تُحفظ بياناتك تلقائياً على حسابك في Google بعد كل تعديل.', { ok: 'متابعة' }))) return;
+  window.onDriveLinked = (ok, isDrive) => {
+    window.onDriveLinked = null;
+    if (!ok) return;
+    driveManual = true; NATIVE.driveWrite(JSON.stringify(db));
+    if (!isDrive) ask('تم الربط، لكن الملف محفوظ على الهاتف وليس على Google Drive.\nلحفظه على Drive: ألغِ الربط ثم اربط مجدداً واختر Google Drive.', { ok: 'حسناً', cancel: null });
+    render();
+  };
+  NATIVE.driveLink();
+}
+function driveSaveNow() { driveManual = true; toast('جارٍ الحفظ على Google Drive...'); try { NATIVE.driveWrite(JSON.stringify(db)); } catch (e) {} }
+async function driveUnlinkAsk() {
+  if (!(await ask('إلغاء ربط Google Drive؟\nلن تُحفظ بياناتك تلقائياً بعد ذلك، والملف الموجود على Drive سيبقى كما هو.', { ok: 'إلغاء الربط', danger: true }))) return;
+  NATIVE.driveUnlink(); render(); toast('تم إلغاء الربط');
+}
+// زر "احفظ على Drive" في التنبيهات: داخل التطبيق يربط/يحفظ، وفي المتصفح يشارك الملف
+function backupNow() {
+  if (NATIVE && NATIVE.driveStatus) { if (driveInfo().linked) driveSaveNow(); else driveLinkAsk(); return; }
+  exportData(true);
+}
+function lastSyncText() {
+  const t = db.settings.lastDriveSync; if (!t) return 'لم يتم الحفظ بعد';
+  const d = new Date(t);
+  return 'آخر حفظ: ' + showDate(fmt(d)) + ' ' + d.toLocaleTimeString('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit' });
 }
 
 /* ================= نظام التحديثات =================
    لإصدار تحديث: غيّر APP_VERSION وأضف ملاحظاته في CHANGELOG، وارفع index.html
    مع version.json بنفس رقم الإصدار والملاحظات. "force": true يجعل التحديث إجبارياً. */
-const APP_VERSION = '2.1';
+const APP_VERSION = '2.2';
 const CHANGELOG = {
+  '2.2': ['ربط Google Drive وحفظ تلقائي لبياناتك', 'الإشعارات مفعّلة تلقائياً', 'مؤثرات صوتية أوضح', 'شاشة ترحيب أبسط'],
   '2.1': ['إيقاف اشتراك اللاعب المنقطع دون حذف بياناته', 'نظام تحديثات داخلي', 'زر الدعم الفني عبر واتساب']
 };
 let forceModal = false;
@@ -710,6 +822,7 @@ async function checkUpdate(manual) {
     const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw new Error(r.status);
     const v = await r.json();
+    if (NATIVE && NATIVE.appVersionCode && v.apkVersion && /^https:\/\//.test(v.apkUrl || '') && +v.apkVersion > +NATIVE.appVersionCode()) { showApkUpdate(v); return true; }
     if (verGt(v.version, APP_VERSION)) { showUpdate(v); return true; }
     if (manual) { toast('أنت تستخدم أحدث إصدار (' + APP_VERSION + ')'); Sound.play('success'); }
   } catch (e) {
@@ -729,6 +842,19 @@ function showUpdate(v) {
     ${v.force ? '' : `<button class="btn ghost full" style="margin-top:8px" onclick="closeModal()">لاحقاً</button>`}
     <div class="note">${ic('shield')}<span>بياناتك لن تتأثر بالتحديث.</span></div>`);
   forceModal = !!v.force;
+  Sound.play('notify'); buzz([40, 80, 40]);
+}
+// تحديث ملف التطبيق نفسه (APK) — نادراً، فقط لما المزايا الأصلية تتغير
+function showApkUpdate(v) {
+  forceModal = false;
+  openModal(`<div class="welcome-top"><div class="logo">${ic('down')}</div>
+      <h3>إصدار جديد من التطبيق 📲</h3>
+      <div class="lead">يتطلب هذا التحديث تثبيت ملف التطبيق الجديد</div></div>
+    ${Array.isArray(v.apkNotes) && v.apkNotes.length ? notesList(v.apkNotes) : ''}
+    <button class="btn primary full" style="margin-top:16px" onclick="openExt('${esc(v.apkUrl)}')">${ic('down')} تنزيل التحديث</button>
+    ${v.apkForce ? '' : `<button class="btn ghost full" style="margin-top:8px" onclick="closeModal()">لاحقاً</button>`}
+    <div class="note">${ic('shield')}<span>بعد التنزيل افتح الملف واضغط "تثبيت". بياناتك ستبقى كما هي.</span></div>`);
+  forceModal = !!v.apkForce;
   Sound.play('notify'); buzz([40, 80, 40]);
 }
 async function applyUpdate() {
@@ -833,7 +959,7 @@ function renderHome() {
   const h = new Date().getHours();
   $('#app').innerHTML = `<div class="view">
     <div class="hello"><span>${h < 12 ? 'صباح الخير' : 'مساء الخير'} 👋</span>${esc(todayLong())}</div>
-    ${needBackup ? `<div class="banner">${ic('alert')}<div class="t">${lb ? 'آخر نسخة احتياطية منذ ' + daysWord(diffDays(t, lb)) : 'لم تُنشئ نسخة احتياطية بعد'}</div><button onclick="exportData(true)">احفظ على Drive</button></div>` : ''}
+    ${needBackup ? `<div class="banner">${ic('alert')}<div class="t">${lb ? 'آخر نسخة احتياطية منذ ' + daysWord(diffDays(t, lb)) : 'لم تُنشئ نسخة احتياطية بعد'}</div><button onclick="backupNow()">احفظ على Drive</button></div>` : ''}
     <div class="hero">
       <div class="lbl"><span>دخل شهر ${MONTHS[+ym.slice(5) - 1]}</span>${trend}</div>
       <div class="amt">${num(inc)} <small>جنيه</small></div>
@@ -916,7 +1042,12 @@ function renderSettings() {
   $('#app').innerHTML = `<div class="view">
     <div class="sec" style="margin-top:0"><h2>${H('shield', 'teal', 'النسخ الاحتياطي')}</h2><span class="hint">آخر نسخة: ${s.lastBackup ? showDate(s.lastBackup) : 'لا توجد'}</span></div>
     <div class="list">
-      ${row('cloud', 'lime', 'حفظ على Google Drive', 'اضغط ثم اختر "Drive" من القائمة التي ستظهر', 'exportData(true)')}
+      ${NATIVE && NATIVE.driveStatus
+        ? (driveInfo().linked
+          ? row('cloud', 'lime', 'Google Drive مرتبط ✓', `يُحفظ تلقائياً بعد كل تعديل · ${lastSyncText()}`, 'driveSaveNow()')
+            + row('trash', 'red', 'إلغاء ربط Google Drive', 'إيقاف الحفظ التلقائي', 'driveUnlinkAsk()')
+          : row('cloud', 'lime', 'ربط Google Drive', 'حفظ تلقائي لبياناتك على حسابك في Google', 'driveLinkAsk()'))
+        : row('cloud', 'lime', 'حفظ على Google Drive', 'اضغط ثم اختر "Drive" من القائمة التي ستظهر', 'exportData(true)')}
       ${row('wa', 'green', 'إرسال النسخة عبر واتساب', 'أرسلها لنفسك لتبقى محفوظة لديك', 'exportData(true)')}
       ${row('down', 'teal', 'تنزيل النسخة على الهاتف', 'تُحفظ في مجلد التنزيلات', 'exportData(false)')}
       ${row('clock', 'teal', 'النسخ التلقائية اليومية', `يحفظ البرنامج نسخة تلقائياً كل يوم · ${snapList().length} نسخة`, 'openSnaps()')}
@@ -959,7 +1090,7 @@ function renderSettings() {
 }
 
 /* ================= النوافذ ================= */
-function openModal(html) { $('#sheet').innerHTML = '<div class="grab"></div>' + html; $('#sheet').scrollTop = 0; $('#modal').classList.add('open'); }
+function openModal(html) { const sh = $('#sheet'); sh.className = 'sheet'; sh.innerHTML = '<div class="grab"></div>' + html; sh.scrollTop = 0; $('#modal').classList.add('open'); }
 function closeModal() { if (forceModal) return; $('#modal').classList.remove('open'); }
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' && !forceModal) closeModal(); });
 
@@ -1217,7 +1348,7 @@ function applyLicense(lic) {
   $('#lock').hidden = !msg;
   if (msg && !wasLocked) Sound.play('error');
   $('#lockMsg').textContent = msg;
-  $('#lockPrice').innerHTML = msg ? priceCard(lic) : '';
+  $('#lockPrice').innerHTML = msg ? priceCard(lic, true) : '';
   const wa = waDev(`مرحباً، أودّ تفعيل برنامج ${db.settings.gymName} 👋`);
   $('#lockWa').hidden = !wa; if (wa) $('#lockWa').href = wa;
   const bar = $('#trialBar');

@@ -1,9 +1,17 @@
 {
-  "version": "2.1",
+  "version": "2.2",
   "notes": [
-    "إيقاف اشتراك اللاعب المنقطع دون حذف بياناته",
-    "نظام تحديثات داخلي",
-    "زر الدعم الفني عبر واتساب"
+    "ربط Google Drive وحفظ تلقائي لبياناتك",
+    "الإشعارات مفعّلة تلقائياً",
+    "مؤثرات صوتية أوضح",
+    "شاشة ترحيب أبسط"
   ],
-  "force": false
+  "force": false,
+  "apkVersion": 11,
+  "apkUrl": "https://ahmedalidesign.github.io/app-v2/Bahaey-KungFu.apk",
+  "apkNotes": [
+    "ربط Google Drive وحفظ تلقائي لبياناتك",
+    "إشعار التحديثات القادمة داخل التطبيق"
+  ],
+  "apkForce": false
 }
