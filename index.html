@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e17">
+<title>أكاديمية البهائي</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e17; --surface:#111726; --surface2:#172036; --line:#222b40;
+  --text:#eef2fa; --muted:#8b95ad; --faint:#5d6680;
+  --accent:#c6f432; --accent-ink:#121a02; --teal:#4fd1c5;
+  --red:#ff6470; --redbg:rgba(255,100,112,.12);
+  --amber:#ffb84d; --amberbg:rgba(255,184,77,.12);
+  --green:#3ddc84; --greenbg:rgba(61,220,132,.12);
+  --wa:#25d366; --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;color:var(--text);font-family:Cairo,"Segoe UI",Tahoma,system-ui,sans-serif;font-size:15px;line-height:1.5}
+body{min-height:100vh;background:
+  radial-gradient(900px 420px at 100% -10%,rgba(198,244,50,.07),transparent 60%),
+  radial-gradient(700px 380px at -10% 15%,rgba(79,209,197,.06),transparent 60%),var(--bg);background-attachment:fixed}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i.xs{width:14px;height:14px}
+.muted{color:var(--muted)}
+.ltr{direction:ltr;unicode-bidi:isolate}
+
+/* الشريط العلوي */
+.top{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(10,14,23,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.05)}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--teal));display:grid;place-items:center;color:var(--accent-ink);box-shadow:0 6px 20px rgba(198,244,50,.25);flex:none}
+.logo svg{width:24px;height:24px;stroke-width:2.6}
+.top h1{margin:0;font-size:17px;font-weight:800;line-height:1.25}
+.top small{color:var(--muted);font-size:12px}
+.trial{background:linear-gradient(90deg,rgba(79,209,197,.16),rgba(198,244,50,.12));color:#d7f5a0;text-align:center;font-size:12.5px;font-weight:700;padding:6px}
+
+main{padding:16px 16px 130px;max-width:680px;margin:0 auto}
+.view{animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hello{font-size:20px;font-weight:800;margin:0 2px 14px}
+.hello span{display:block;color:var(--muted);font-weight:600;font-size:13.5px}
+
+/* كارت الدخل */
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:20px;background:linear-gradient(145deg,#1d2a0c,#122520 55%,#111a2b);border:1px solid rgba(198,244,50,.18)}
+.hero::after{content:"";position:absolute;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(198,244,50,.25),transparent 70%);top:-110px;left:-70px;pointer-events:none}
+.hero .lbl{color:#cfe3a5;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hero .amt{font-size:38px;font-weight:800;letter-spacing:-.5px;margin:4px 0 2px;color:#fff;line-height:1.2}
+.hero .amt small{font-size:16px;color:var(--accent);font-weight:700}
+.trend{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:800;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.08)}
+.trend.up{color:var(--green)} .trend.down{color:var(--red)}
+.prog{height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin-top:14px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--accent));border-radius:99px;transition:width .6s}
+.hero .sub{display:flex;justify-content:space-between;font-size:12px;color:#b9c7b0;margin-top:7px;gap:8px}
+
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.tile b{display:block;font-size:24px;font-weight:800;line-height:1.15}
+.tile small{color:var(--muted);font-size:12px;font-weight:600}
+.ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;margin-bottom:8px;flex:none}
+.ic.lime{background:rgba(198,244,50,.12);color:var(--accent)} .ic.green{background:var(--greenbg);color:var(--green)}
+.ic.red{background:var(--redbg);color:var(--red)} .ic.amber{background:var(--amberbg);color:var(--amber)}
+.ic.teal{background:rgba(79,209,197,.12);color:var(--teal)}
+
+.sec{display:flex;align-items:center;justify-content:space-between;margin:24px 2px 10px;gap:8px}
+.sec h2{margin:0;font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+.sec .hint{font-size:12px;color:var(--muted)}
+.count{font-size:12px;font-weight:800;padding:0 9px;border-radius:99px;background:var(--surface2);color:var(--muted)}
+.count.red{background:var(--redbg);color:var(--red)} .count.amber{background:var(--amberbg);color:var(--amber)}
+
+/* قوائم اللاعبين */
+.list{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.p{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s}
+.p:last-child{border-bottom:0}
+.p:active{background:var(--surface2)}
+.av{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:16px;flex:none;color:#0b0f19}
+.av.sm{width:36px;height:36px;border-radius:12px;font-size:14px}
+.av.lg{width:62px;height:62px;border-radius:20px;font-size:23px}
+.info{flex:1;min-width:0}
+.nm{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:12px;color:var(--muted);display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.bar2{height:4px;border-radius:99px;background:var(--surface2);margin-top:7px;overflow:hidden}
+.bar2 i{display:block;height:100%;border-radius:99px}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+.btns{display:flex;gap:6px}
+.pill{font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.pill.late{background:var(--redbg);color:var(--red)} .pill.soon{background:var(--amberbg);color:var(--amber)} .pill.ok{background:var(--greenbg);color:var(--green)}
+.iconbtn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);display:grid;place-items:center;cursor:pointer;flex:none;color:var(--text);transition:transform .1s}
+.iconbtn:active{transform:scale(.92)}
+.iconbtn.wa{background:rgba(37,211,102,.12);border-color:rgba(37,211,102,.3);color:var(--wa)}
+.iconbtn.go{background:rgba(198,244,50,.12);border-color:rgba(198,244,50,.3);color:var(--accent)}
+.iconbtn.del{background:transparent;border-color:transparent;color:var(--faint)}
+
+.btn{border:1px solid var(--line);background:var(--surface2);border-radius:14px;padding:12px 16px;font-weight:700;font-size:14.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:0 8px 24px rgba(198,244,50,.18)}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#04210f}
+.btn.danger{background:var(--redbg);border-color:rgba(255,100,112,.3);color:var(--red)}
+.btn.ghost{background:transparent}
+.btn.full{width:100%}
+.btn.sm{padding:8px 14px;font-size:13.5px;border-radius:12px}
+
+.empty{text-align:center;padding:26px 16px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);font-size:14px}
+.empty .ic{margin:0 auto 10px;width:48px;height:48px;border-radius:16px}
+.welcome{text-align:center;padding:30px 20px}
+.welcome .ic{margin:0 auto 12px;width:64px;height:64px;border-radius:20px}
+.welcome .ic svg{width:30px;height:30px}
+.welcome b{display:block;font-size:18px;color:var(--text);margin-bottom:4px}
+.banner{display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:16px;margin-bottom:14px;font-size:13.5px;background:var(--amberbg);border:1px solid rgba(255,184,77,.25);color:#ffd9a0}
+.banner .t{flex:1}
+.banner button{background:var(--amber);color:#2a1a00;border:0;border-radius:10px;padding:6px 12px;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap}
+
+/* المدخلات */
+input,select,textarea{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;outline:none;transition:border .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(198,244,50,.12)}
+input[type=date],input[type=month]{color-scheme:dark}
+label{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted);margin:12px 2px 6px}
+label > svg.i{width:15px;height:15px;color:var(--teal)}
+.bellbtn{margin-right:auto;position:relative}
+.bdot{position:absolute;top:-5px;left:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:var(--red);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;line-height:1;border:2px solid var(--bg)}
+.bellbtn.ring svg{animation:ring 1s ease 2}
+@keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(3deg)}}
+.inotif{position:fixed;top:10px;left:12px;right:12px;max-width:520px;margin:0 auto;z-index:45;background:rgba(23,32,54,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 14px 40px rgba(0,0,0,.55);transform:translateY(-140%);transition:transform .5s cubic-bezier(.2,.9,.25,1.15);cursor:pointer}
+.inotif.show{transform:none}
+.inotif .ic{margin:0}
+.inotif b{display:block;font-size:14.5px}
+.inotif small{color:var(--muted);font-size:12.5px;line-height:1.5;display:block}
+.ic.sm{width:30px;height:30px;border-radius:10px;margin:0}
+.ic.sm svg{width:16px;height:16px}
+.search{position:relative}
+.search svg{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search input{padding-right:44px}
+.seg{display:flex;gap:6px;overflow-x:auto;margin:12px 0;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 14px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toggle{display:flex!important;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:14px 0 0!important;font-weight:700;font-size:14.5px!important;color:var(--text)!important;cursor:pointer}
+.swi{display:none}
+.sw{width:46px;height:26px;border-radius:99px;background:var(--line);position:relative;transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.swi:checked + .sw{background:var(--accent)}
+.swi:checked + .sw::after{right:23px;background:var(--accent-ink)}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:13.5px;color:var(--muted);display:flex;gap:10px;align-items:center}
+.note b{color:var(--accent)}
+
+/* التنقل السفلي */
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:8;padding:0 12px calc(10px + env(safe-area-inset-bottom))}
+nav.tabs .in{max-width:520px;margin:0 auto;display:flex;align-items:center;background:rgba(17,23,38,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;padding:6px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+nav.tabs button{flex:1;background:none;border:0;color:var(--faint);display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:700;padding:6px 0;cursor:pointer;position:relative}
+nav.tabs button.on{color:var(--accent)}
+nav.tabs button.on::before{content:"";position:absolute;top:-7px;width:22px;height:3px;border-radius:0 0 4px 4px;background:var(--accent)}
+nav.tabs .fab{flex:none;width:54px;height:54px;margin:0 4px;border-radius:18px;background:linear-gradient(135deg,var(--accent),#a6e01c);color:var(--accent-ink);display:grid;place-items:center;box-shadow:0 8px 24px rgba(198,244,50,.38);transform:translateY(-16px);padding:0}
+nav.tabs .fab svg{width:27px;height:27px;stroke-width:2.7}
+nav.tabs .fab::before{display:none}
+.dot{position:absolute;top:0;left:calc(50% - 20px);min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--red);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;line-height:1}
+
+/* النوافذ */
+.modal{position:fixed;inset:0;background:rgba(3,6,12,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal.open{display:flex}
+.sheet{background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;width:100%;max-width:680px;max-height:92vh;overflow:auto;padding:10px 18px calc(24px + env(safe-area-inset-bottom));animation:up .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(50px);opacity:.3}to{transform:none;opacity:1}}
+.grab{width:42px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 14px}
+.sheet h3{margin:0;font-size:19px;font-weight:800}
+.lead{color:var(--muted);font-size:13px;margin-top:2px}
+.actions{display:flex;gap:8px;margin-top:18px}
+.actions .btn{flex:1}
+.profile{display:flex;align-items:center;gap:14px;margin:4px 0 14px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kv div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.kv small{display:block;color:var(--muted);font-size:11.5px;font-weight:600}
+.kv b{font-size:15px}
+.period{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
+.period .r{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.period .bar2{height:7px}
+
+/* الدخل */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.monthpick{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px}
+.monthpick b{font-size:17px;display:block;text-align:center}
+.monthpick small{display:block;text-align:center;color:var(--muted);font-size:11.5px}
+.chart{display:flex;align-items:flex-end;gap:8px;height:160px;padding-top:6px}
+.col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;cursor:pointer}
+.col i{width:100%;max-width:36px;border-radius:10px 10px 4px 4px;background:var(--surface2);min-height:4px;transition:height .5s}
+.col.cur i{background:linear-gradient(180deg,var(--accent),var(--teal));box-shadow:0 6px 18px rgba(198,244,50,.25)}
+.col span{font-size:11px;color:var(--muted);font-weight:600}
+.col em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--text)}
+.pay{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.pay:last-child{border-bottom:0}
+.pay .amt{font-weight:800;color:var(--accent);white-space:nowrap}
+
+/* الإعدادات */
+.setrow{margin:0;color:var(--text);font-size:15px;display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line);cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:right}
+.setrow:last-child{border-bottom:0}
+.setrow .ic{margin:0}
+.setrow .t{flex:1} .setrow .t b{display:block;font-size:14.5px} .setrow .t small{color:var(--muted);font-size:12px}
+.sub-h{font-size:13px;font-weight:800;color:var(--accent);margin:18px 2px 0}
+.footer{text-align:center;color:var(--faint);font-size:12px;margin-top:26px}
+
+/* رسائل وحوارات */
+.toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,20px);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:800;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:40;display:flex;gap:8px;align-items:center;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast svg{color:#2f8a12}
+.dlg{position:fixed;inset:0;z-index:35;background:rgba(3,6,12,.65);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:24px}
+.dlg.open{display:flex}
+.dlg .box{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;max-width:360px;width:100%;animation:pop .2s ease}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.dlg p{margin:0;white-space:pre-line;line-height:1.75;font-size:15px}
+
+#splash{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .45s}
+#splash .logo{width:88px;height:88px;border-radius:28px;animation:pulse 1.1s ease infinite}
+#splash .logo svg{width:48px;height:48px}
+#splash b{font-size:22px;font-weight:800}
+#splash small{color:var(--muted);margin-top:-12px}
+@keyframes pulse{50%{transform:scale(1.07)}}
+#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+.lockic{width:86px;height:86px;border-radius:28px;margin:0 auto 16px;display:grid;place-items:center;background:var(--redbg);color:var(--red)}
+.lockic svg{width:40px;height:40px}
+#lock h2{margin:0 0 8px;font-size:22px}
+#lock .btn{margin-top:10px}
+.pricecard{position:relative;overflow:hidden;border-radius:20px;padding:16px;margin-top:16px;background:linear-gradient(145deg,#1d2a0c,#122520 60%,#111a2b);border:1px solid rgba(198,244,50,.25);text-align:center}
+.pricecard small{color:#cfe3a5;font-weight:700;font-size:12.5px}
+.pricecard .amt{font-size:34px;font-weight:800;color:#fff;line-height:1.3}
+.pricecard .amt span{font-size:15px;color:var(--accent)}
+.pricecard .tag{display:inline-block;margin-top:4px;font-size:12px;font-weight:800;color:var(--accent-ink);background:var(--accent);border-radius:99px;padding:2px 12px}
+.btn.ipay{margin-top:14px;background:var(--text);color:var(--bg);border-color:var(--text);font-weight:800}
+.ipnote{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.feat div{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:9px 10px;font-size:12.5px;font-weight:700}
+.feat .ic{margin:0;width:30px;height:30px;border-radius:10px}
+.feat .ic svg{width:16px;height:16px}
+.welcome-top{text-align:center;padding-top:4px}
+.welcome-top .logo{width:72px;height:72px;border-radius:24px;margin:0 auto 10px}
+.welcome-top .logo svg{width:40px;height:40px}
+.days{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:rgba(79,209,197,.12);color:var(--teal);border-radius:99px;padding:4px 14px;font-weight:800;font-size:14px}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></div>
+  <b id="splashName">أكاديمية البهائي</b>
+  <small>نظام إدارة الاشتراكات</small>
+</div>
+
+<div id="lock" hidden>
+  <div style="max-width:380px;width:100%">
+    <div class="lockic"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+    <h2>البرنامج متوقف</h2>
+    <p id="lockMsg" style="line-height:1.8;color:var(--muted)"></p>
+    <div id="lockPrice"></div>
+    <a class="btn wa full" id="lockWa" target="_blank" hidden>ابعت صورة التحويل على واتساب</a>
+    <button class="btn primary full" onclick="checkLicense(true)">حاول تاني</button>
+    <p class="muted" style="margin-top:22px;font-size:13px">بياناتك محفوظة على الموبايل ومش هتتمسح.</p>
+    <button class="btn full" onclick="exportData(true)">خد نسخة من بياناتك</button>
+  </div>
+</div>
+
+<header class="top">
+  <div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></div>
+  <div><h1 id="gymTitle">أكاديمية البهائي</h1><small>نظام إدارة الاشتراكات</small></div>
+  <button class="iconbtn bellbtn" id="bellBtn" onclick="openAlerts()" aria-label="التنبيهات"><svg class="i" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span class="bdot" id="bellDot" hidden></span></button>
+</header>
+<div id="trialBar" class="trial" hidden onclick="openWelcome()" style="cursor:pointer"></div>
+<div class="inotif" id="inotif" onclick="hideInNotif();openAlerts()"></div>
+
+<main id="app"></main>
+
+<nav class="tabs"><div class="in">
+  <button data-tab="home"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>الرئيسية<span class="dot" id="lateDot" hidden></span></button>
+  <button data-tab="players"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.6c1.8.8 3 2.6 3.5 5.4"/></svg>اللاعبين</button>
+  <button class="fab" onclick="openPlayerForm()" aria-label="إضافة لاعب"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-tab="money"><svg class="i" viewBox="0 0 24 24"><path d="M3 20h18"/><rect x="5" y="11" width="3" height="6" rx="1"/><rect x="10.5" y="6" width="3" height="11" rx="1"/><rect x="16" y="9" width="3" height="8" rx="1"/></svg>الدخل</button>
+  <button data-tab="settings"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>الإعدادات</button>
+</div></nav>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="dlg" id="dlg"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<script>
+/* ================= البيانات ================= */
+const KEY = 'gymApp_v1';
+const DEFAULTS = {
+  gymName: 'أكاديمية البهائي',
+  defaultPrice: 300,
+  soonDays: 3,
+  lastBackup: null,
+  waLate: 'أهلاً {الاسم} 👋\nاشتراكك في {الجيم} خلص يوم {التاريخ} (متأخر {الأيام} يوم).\nقيمة التجديد {المبلغ} جنيه.\nمستنيينك 💪',
+  waSoon: 'أهلاً {الاسم} 👋\nبنفكرك إن اشتراكك في {الجيم} هيخلص يوم {التاريخ}.\nقيمة التجديد {المبلغ} جنيه.\nشكراً 💪'
+};
+let db = load();
+let ui = { tab: 'home', filter: 'all', q: '', month: todayStr().slice(0, 7) };
+
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if (d && Array.isArray(d.players)) {
+      d.settings = Object.assign({}, DEFAULTS, d.settings || {});
+      d.payments = d.payments || [];
+      return d;
+    }
+  } catch (e) {}
+  return { settings: { ...DEFAULTS }, players: [], payments: [] };
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch (e) { ask('مشكلة في الحفظ! اعمل نسخة احتياطية فوراً من الإعدادات.', { ok: 'حاضر', cancel: null }); }
+  syncSummary();
+}
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+/* ================= أدوات ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const num = n => Number(n || 0).toLocaleString('en-US');
+const money = n => num(n) + ' ج';
+const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function pad(n) { return String(n).padStart(2, '0'); }
+function fmt(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function todayStr() { return fmt(new Date()); }
+function parse(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d || 1); }
+function addMonths(s, n) {
+  const d = parse(s), day = d.getDate();
+  d.setDate(1); d.setMonth(d.getMonth() + n);
+  const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  d.setDate(Math.min(day, last));
+  return fmt(d);
+}
+function addDays(s, n) { const d = parse(s); d.setDate(d.getDate() + n); return fmt(d); }
+function diffDays(a, b) { return Math.round((parse(a) - parse(b)) / 86400000); }
+function showDate(s) { if (!s) return '-'; const [y, m, d] = s.split('-'); return `${+d}/${+m}/${y}`; }
+function monthName(ym) { const [y, m] = ym.split('-'); return MONTHS[+m - 1] + ' ' + y; }
+function todayLong() { try { return new Date().toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return showDate(todayStr()); } }
+function player(id) { return db.players.find(p => p.id === id); }
+
+const I = {
+  chat: '<path d="M20.5 11.5a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1.4-4.4A8.5 8.5 0 1 1 20.5 11.5z"/><path d="M9 10.5h6M9 13.5h4"/>',
+  renew: '<path d="M20 11a8 8 0 0 0-14.8-4M4 3v4h4M4 13a8 8 0 0 0 14.8 4M20 21v-4h-4"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+  down: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  up: '<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
+  alert: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/>',
+  check: '<path d="m5 12 5 5 9-10"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.6c1.8.8 3 2.6 3.5 5.4"/>',
+  money: '<rect x="2.5" y="6" width="19" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v.01M18 14.5v.01"/>',
+  dumbbell: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+  chevL: '<path d="m15 6-6 6 6 6"/>', chevR: '<path d="m9 6 6 6-6 6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/>',
+  arrowUp: '<path d="M12 19V5M6 11l6-6 6 6"/>', arrowDown: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  danger: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  note: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>',
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+  shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  hourglass: '<path d="M7 3h10M7 21h10M8 3v3a4 4 0 0 0 8 0V3M8 21v-3a4 4 0 0 1 8 0v3"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  volume: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+  vibrate: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M3 8v8M21 8v8M11 17.5h2"/>',
+  cloud: '<path d="M7 18h10.5a4.5 4.5 0 0 0 .6-8.96A6 6 0 0 0 6.3 10.1 4 4 0 0 0 7 18z"/><path d="M12 11v5M9.5 13.5 12 11l2.5 2.5"/>'
+};
+const H = (icon, color, text) => `<span class="ic ${color} sm">${ic(icon)}</span>${text}`;
+const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24">${I[n]}</svg>`;
+const AV = ['#c6f432', '#4fd1c5', '#ffb84d', '#a78bfa', '#60a5fa', '#f472b6', '#34d399', '#fb923c'];
+function avatar(name, cls = '') {
+  let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const w = name.trim().split(/\s+/);
+  const t = (w[0] || '?')[0] + (w[1] ? '‌' + w[1][0] : '');
+  return `<div class="av ${cls}" style="background:${AV[h % AV.length]}">${esc(t)}</div>`;
+}
+
+function status(p) {
+  const left = diffDays(p.end, todayStr());
+  if (left < 0) return { k: 'late', label: `متأخر ${-left} يوم`, days: -left };
+  if (left === 0) return { k: 'soon', label: 'آخر يوم النهاردة', days: 0 };
+  if (left <= db.settings.soonDays) return { k: 'soon', label: `باقي ${left} يوم`, days: left };
+  return { k: 'ok', label: `باقي ${left} يوم`, days: left };
+}
+function sortPlayers(list) {
+  const rank = { late: 0, soon: 1, ok: 2 };
+  return list.slice().sort((a, b) => {
+    const sa = status(a), sb = status(b);
+    if (rank[sa.k] !== rank[sb.k]) return rank[sa.k] - rank[sb.k];
+    if (sa.k === 'late') return sb.days - sa.days;
+    if (sa.k === 'soon') return sa.days - sb.days;
+    return a.name.localeCompare(b.name, 'ar');
+  });
+}
+function monthIncome(ym) { return db.payments.filter(x => x.date.slice(0, 7) === ym).reduce((s, x) => s + Number(x.amount || 0), 0); }
+
+/* ================= رسائل وتأكيد ================= */
+let toastT;
+function toast(msg) {
+  const t = $('#toast'); t.innerHTML = ic('check') + esc(msg); t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function ask(msg, { ok = 'تأكيد', cancel = 'إلغاء', danger = false, input = null } = {}) {
+  return new Promise(res => {
+    const d = $('#dlg');
+    d.innerHTML = `<div class="box"><p>${esc(msg)}</p>
+      ${input ? `<input id="dlgIn" placeholder="${esc(input)}" style="margin-top:12px" autocomplete="off">` : ''}
+      <div class="actions"><button class="btn ${danger ? 'danger' : 'primary'}" id="dlgOk">${esc(ok)}</button>
+      ${cancel ? `<button class="btn ghost" id="dlgNo">${esc(cancel)}</button>` : ''}</div></div>`;
+    d.classList.add('open');
+    const done = v => { d.classList.remove('open'); res(v); };
+    $('#dlgOk').onclick = () => done(input ? $('#dlgIn').value.trim() : true);
+    if (cancel) $('#dlgNo').onclick = () => done(false);
+    if (input) setTimeout(() => $('#dlgIn').focus(), 50);
+  });
+}
+
+/* ================= الأصوات والاهتزاز =================
+   الأصوات متولدة بالكود (Web Audio) فمفيش ملفات صوت ومفيش حاجة محتاجة نت. */
+const Sound = {
+  ctx: null, pending: null,
+  ready() {
+    if (!this.ctx) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; this.ctx = new A(); }
+    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    return this.ctx;
+  },
+  note(c, f, t0, dur, type = 'sine', vol = .18, f2) {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t0);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.03);
+  },
+  play(name) {
+    if (db.settings.sound === false) return;
+    try {
+      const c = this.ready(); if (!c) return;
+      if (c.state !== 'running') { this.pending = name; return; }
+      const t = c.currentTime + 0.01, N = (...a) => this.note(c, ...a);
+      switch (name) {
+        case 'tap': N(1500, t, .035, 'triangle', .05); break;
+        case 'success': [523, 659, 784, 1047].forEach((f, i) => N(f, t + i * .07, .25, 'sine', .13)); break;
+        case 'coin': N(988, t, .08, 'square', .06); N(1319, t + .08, .4, 'square', .06); N(2637, t + .08, .3, 'sine', .04); break;
+        case 'delete': N(440, t, .22, 'triangle', .14, 160); break;
+        case 'error': N(220, t, .12, 'square', .07); N(165, t + .15, .2, 'square', .07); break;
+        case 'whoosh': N(300, t, .18, 'sine', .07, 900); break;
+        case 'notify': N(1046, t, .55, 'sine', .15); N(1568, t + .13, .65, 'sine', .12); N(2093, t + .26, .8, 'sine', .07); break;
+      }
+    } catch (e) {}
+  }
+};
+// المتصفح مبيسمحش بالصوت غير بعد أول لمسة: أول ما يلمس الشاشة نشغّل أي صوت كان مستني
+document.addEventListener('pointerdown', () => {
+  const c = Sound.ready();
+  if (c && Sound.pending) { const n = Sound.pending; Sound.pending = null; c.resume().then(() => Sound.play(n)).catch(() => {}); }
+}, { capture: true });
+document.addEventListener('click', e => {
+  if (e.target.closest('button, .p, .col, a.btn')) { Sound.play('tap'); buzz(8); }
+}, { capture: true });
+function buzz(p) {
+  if (db.settings.vibrate === false || !navigator.vibrate) return;
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; // المتصفح بيمنع الاهتزاز قبل أول لمسة
+  try { navigator.vibrate(p); } catch (e) {}
+}
+
+/* ================= التنبيهات والإشعارات ================= */
+function alertLists() {
+  const t = todayStr(), lb = db.settings.lastBackup;
+  return {
+    late: sortPlayers(db.players.filter(p => status(p).k === 'late')),
+    soon: sortPlayers(db.players.filter(p => status(p).k === 'soon')),
+    backup: db.players.length > 0 && (!lb || diffDays(t, lb) >= 7)
+  };
+}
+function lateWord(n) { return n === 1 ? 'لاعب واحد متأخر' : n === 2 ? 'لاعبين متأخرين' : n <= 10 ? `${n} لاعبين متأخرين` : `${n} لاعب متأخر`; }
+function soonWord(n) { return n === 1 ? 'اشتراك واحد هيخلص قريب' : n === 2 ? 'اشتراكين هيخلصوا قريب' : n <= 10 ? `${n} اشتراكات هتخلص قريب` : `${n} اشتراك هيخلص قريب`; }
+function alertText(a) {
+  const parts = [];
+  if (a.late.length) parts.push(lateWord(a.late.length) + ' عن الدفع');
+  if (a.soon.length) parts.push(soonWord(a.soon.length));
+  return parts.length ? 'عندك ' + parts.join(' و') : '';
+}
+function openAlerts() {
+  const a = alertLists(), n = a.late.length + a.soon.length + (a.backup ? 1 : 0);
+  $('#bellBtn').classList.remove('ring');
+  openModal(`<div class="profile"><div class="ic amber" style="width:48px;height:48px;border-radius:16px;margin:0">${ic('bell')}</div>
+    <div class="info"><h3>التنبيهات</h3><div class="lead">${n ? n + ' تنبيه محتاج متابعة' : 'مفيش تنبيهات'}</div></div></div>
+    ${a.backup ? `<div class="banner">${ic('shield')}<div class="t">${db.settings.lastBackup ? 'آخر نسخة احتياطية من ' + diffDays(todayStr(), db.settings.lastBackup) + ' يوم' : 'لسه معملتش نسخة احتياطية'}</div><button onclick="exportData(true)">احفظ على درايف</button></div>` : ''}
+    ${a.late.length ? `<div class="sec" style="margin-top:6px"><h2>${H('alert', 'red', 'متأخرين عن الدفع')} <span class="count red">${a.late.length}</span></h2></div><div class="list">${a.late.map(playerRow).join('')}</div>` : ''}
+    ${a.soon.length ? `<div class="sec"><h2>${H('hourglass', 'amber', 'هيخلص قريب')} <span class="count amber">${a.soon.length}</span></h2></div><div class="list">${a.soon.map(playerRow).join('')}</div>` : ''}
+    ${!n ? emptyBox('check', 'green', 'كله تمام 👌 مفيش حاجة محتاجة متابعة') : ''}`);
+}
+let inT;
+function showInNotif(title, body) {
+  const el = $('#inotif');
+  el.innerHTML = `<div class="ic amber">${ic('bell')}</div><div style="flex:1"><b>${esc(title)}</b><small>${esc(body)}</small></div>`;
+  el.classList.add('show');
+  $('#bellBtn').classList.add('ring');
+  Sound.play('notify'); buzz([40, 80, 40]);
+  clearTimeout(inT); inT = setTimeout(hideInNotif, 6000);
+}
+function hideInNotif() { $('#inotif').classList.remove('show'); }
+// مرة واحدة في اليوم أول ما البرنامج يفتح
+function dailyAlert() {
+  if (!$('#lock').hidden) return;
+  const a = alertLists(), txt = alertText(a), t = todayStr();
+  if (!txt || db.settings.lastAlertDay === t) return;
+  db.settings.lastAlertDay = t; save(); markNotified(t);
+  showInNotif(txt, 'دوس هنا عشان تشوفهم وتبعتلهم تذكير على واتساب');
+}
+// ملخص صغير بيتخزن عشان الـ Service Worker يقدر يبعت إشعار والبرنامج مقفول
+function syncSummary() {
+  if (!('caches' in window)) return;
+  const s = { gymName: db.settings.gymName, soonDays: db.settings.soonDays, notify: !!db.settings.notify, players: db.players.map(p => ({ e: p.end })) };
+  caches.open('gym-data').then(c => c.put('./__summary', new Response(JSON.stringify(s), { headers: { 'Content-Type': 'application/json' } }))).catch(() => {});
+}
+function markNotified(day) {
+  if ('caches' in window) caches.open('gym-data').then(c => c.put('./__lastNotified', new Response(day))).catch(() => {});
+}
+async function registerPeriodic() {
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    if (!('periodicSync' in reg)) return false;
+    const st = await navigator.permissions.query({ name: 'periodic-background-sync' });
+    if (st.state !== 'granted') return false;
+    await reg.periodicSync.register('gym-check', { minInterval: 6 * 60 * 60 * 1000 });
+    return true;
+  } catch (e) { return false; }
+}
+async function sysNotify(title, body, tag) {
+  try {
+    const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+    const opts = { body, icon: 'icon-192.png', badge: 'badge-96.png', dir: 'rtl', lang: 'ar', tag: tag || 'gym', renotify: true, vibrate: [200, 100, 200] };
+    if (reg) await reg.showNotification(title, opts); else new Notification(title, opts);
+    return true;
+  } catch (e) { return false; }
+}
+async function setToggle(key, el) {
+  const v = el.checked;
+  if (key === 'notify' && v) {
+    if (!('Notification' in window)) { el.checked = false; Sound.play('error'); ask('الموبايل ده مش بيدعم الإشعارات.', { ok: 'تمام', cancel: null }); return; }
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') {
+      el.checked = false; Sound.play('error');
+      ask('لازم توافق على الإشعارات عشان تشتغل.\nلو رفضتها قبل كده: افتح إعدادات Chrome ← إعدادات المواقع ← الإشعارات، وفعّلها للبرنامج.', { ok: 'تمام', cancel: null });
+      return;
+    }
+    registerPeriodic();
+  }
+  db.settings[key] = v; save();
+  if (v && key === 'sound') Sound.play('success');
+  if (v && key === 'vibrate') buzz([30, 60, 30]);
+  toast(v ? 'اتفعّل' : 'اتقفل');
+}
+async function testNotif() {
+  if (!('Notification' in window) || Notification.permission !== 'granted' || !db.settings.notify) {
+    Sound.play('error'); ask('فعّل "إشعارات الموبايل" الأول من الزرار اللي فوق.', { ok: 'تمام', cancel: null }); return;
+  }
+  const txt = alertText(alertLists()) || 'كله تمام، مفيش متأخرين 👌';
+  const ok = await sysNotify(db.settings.gymName, txt, 'test');
+  Sound.play('notify');
+  if (!ok) ask('مقدرتش أبعت الإشعار. جرّب تفتح البرنامج من الأيقونة اللي على الشاشة الرئيسية.', { ok: 'تمام', cancel: null });
+}
+
+/* ================= رسالة الترحيب والسعر ================= */
+function waDev(text) {
+  const lic = licRead(), ph = waPhone(lic.contact);
+  return ph ? 'https://wa.me/' + ph + '?text=' + encodeURIComponent(text) : null;
+}
+function priceCard(lic) {
+  if (!lic.price) return '';
+  return `<div class="pricecard"><small>سعر التفعيل الكامل</small>
+    <div class="amt">${num(lic.price)} <span>جنيه</span></div>
+    <span class="tag">مرة واحدة · من غير اشتراك شهري</span>
+    ${/^https:\/\//.test(lic.instapay || '') ? `<a class="btn ipay full" href="${esc(lic.instapay)}" target="_blank" rel="noopener">${ic('money')} ادفع عن طريق InstaPay</a>
+    <div class="ipnote">بعد التحويل ابعت صورة التحويل على واتساب، والبرنامج هيتفعّل على طول</div>` : ''}</div>`;
+}
+function openWelcome() {
+  const lic = licRead();
+  const left = lic.until ? Math.max(0, diffDays(lic.until, todayStr())) : null;
+  const wa = waDev(`أهلاً، عايز أفعّل برنامج ${db.settings.gymName} 👋`);
+  const f = (icon, color, t) => `<div><span class="ic ${color}">${ic(icon)}</span>${t}</div>`;
+  openModal(`<div class="welcome-top">
+      <div class="logo">${ic('dumbbell')}</div>
+      <h3>أهلاً بيك في ${esc(db.settings.gymName)} 👋</h3>
+      <div class="lead">نظام إدارة اللاعبين والاشتراكات والدخل</div>
+      ${lic.status !== 'paid' && left !== null ? `<div class="days">${ic('clock', 'xs')} لديك فترة تجريبية ${left} يوم مجاناً</div>` : ''}
+    </div>
+    <div class="feat">
+      ${f('users', 'teal', 'إدارة اللاعبين')}
+      ${f('bell', 'amber', 'تنبيه بالمتأخرين')}
+      ${f('chat', 'green', 'تذكير بالواتساب')}
+      ${f('money', 'lime', 'دخل كل شهر')}
+      ${f('shield', 'teal', 'نسخ احتياطي')}
+      ${f('clock', 'red', 'بيشتغل من غير نت')}
+    </div>
+    ${lic.status !== 'paid' ? priceCard(lic) : ''}
+    <button class="btn primary full" style="margin-top:16px" onclick="closeWelcome()">${ic('check')} ${lic.status === 'paid' ? 'يلا نبدأ' : 'ابدأ الفترة التجريبية'}</button>
+    ${lic.status !== 'paid' && wa ? `<a class="btn wa full" style="margin-top:8px" href="${wa}" target="_blank">${ic('chat')} ابعت صورة التحويل على واتساب</a>` : ''}`);
+  Sound.play('whoosh');
+}
+function closeWelcome() {
+  db.settings.welcomed = true; save(); closeModal();
+  setTimeout(dailyAlert, 500);
+}
+
+/* ================= واتساب ================= */
+function waPhone(phone) {
+  let ph = String(phone || '').replace(/\D/g, '');
+  if (!ph) return null;
+  if (ph.startsWith('00')) ph = ph.slice(2);
+  else if (ph.startsWith('0')) ph = '20' + ph.slice(1);      // 01xxxxxxxxx → 201xxxxxxxxx
+  else if (ph.length === 10 && ph.startsWith('1')) ph = '20' + ph;
+  return ph;
+}
+function sendWa(id) {
+  const p = player(id); if (!p) return;
+  const ph = waPhone(p.phone);
+  if (!ph) { ask('مفيش رقم موبايل للاعب ده.\nضيفه من "تعديل" الأول.', { ok: 'تمام', cancel: null }); return; }
+  const st = status(p);
+  const tpl = st.k === 'late' ? db.settings.waLate : db.settings.waSoon;
+  const msg = tpl.replace(/{الاسم}/g, p.name).replace(/{الجيم}/g, db.settings.gymName)
+    .replace(/{التاريخ}/g, showDate(p.end)).replace(/{المبلغ}/g, p.price).replace(/{الأيام}/g, st.days);
+  p.lastReminded = todayStr(); save(); Sound.play('whoosh');
+  window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(msg), '_blank');
+  setTimeout(render, 300);
+}
+
+/* ================= العرض ================= */
+function render() {
+  $('#gymTitle').textContent = db.settings.gymName;
+  document.title = db.settings.gymName;
+  document.querySelectorAll('nav.tabs button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
+  const lateN = db.players.filter(p => status(p).k === 'late').length;
+  const dot = $('#lateDot'); dot.hidden = !lateN; dot.textContent = lateN;
+  const al = alertLists(), alN = al.late.length + al.soon.length + (al.backup ? 1 : 0);
+  const bd = $('#bellDot'); bd.hidden = !alN; bd.textContent = alN;
+  ({ home: renderHome, players: renderPlayers, money: renderMoney, settings: renderSettings })[ui.tab]();
+}
+
+function playerRow(p) {
+  const st = status(p);
+  const pct = st.k === 'late' ? 100 : Math.max(4, Math.min(100, Math.round(st.days / 30 * 100)));
+  const color = st.k === 'late' ? 'var(--red)' : st.k === 'soon' ? 'var(--amber)' : 'linear-gradient(90deg,var(--teal),var(--green))';
+  return `<div class="p" onclick="showPlayer('${p.id}')">
+    ${avatar(p.name)}
+    <div class="info">
+      <div class="nm">${esc(p.name)}</div>
+      <div class="meta">${ic('cal', 'xs')} ${showDate(p.end)} <span>·</span> ${money(p.price)}</div>
+      ${p.lastReminded && st.k !== 'ok' ? `<div class="meta" style="color:var(--teal)">${ic('check', 'xs')} اتبعتله تذكير ${showDate(p.lastReminded)}</div>` : ''}
+      <div class="bar2"><i style="width:${pct}%;background:${color}"></i></div>
+    </div>
+    <div class="side">
+      <span class="pill ${st.k}">${st.label}</span>
+      <div class="btns">
+        ${st.k !== 'ok' ? `<button class="iconbtn wa" onclick="event.stopPropagation();sendWa('${p.id}')" aria-label="تذكير واتساب">${ic('chat')}</button>` : ''}
+        <button class="iconbtn go" onclick="event.stopPropagation();openRenew('${p.id}')" aria-label="تجديد">${ic('renew')}</button>
+      </div>
+    </div>
+  </div>`;
+}
+const emptyBox = (icon, color, text) => `<div class="empty"><div class="ic ${color}">${ic(icon)}</div>${text}</div>`;
+
+function renderHome() {
+  const ps = db.players, t = todayStr(), ym = t.slice(0, 7);
+  const late = sortPlayers(ps.filter(p => status(p).k === 'late'));
+  const soon = sortPlayers(ps.filter(p => status(p).k === 'soon'));
+  const active = ps.length - late.length;
+  const inc = monthIncome(ym), prev = monthIncome(addMonths(ym + '-01', -1).slice(0, 7));
+  const expected = ps.reduce((s, p) => s + Number(p.price || 0), 0);
+  const pct = expected ? Math.min(100, Math.round(inc / expected * 100)) : 0;
+  const lateMoney = late.reduce((s, p) => s + Number(p.price || 0), 0);
+  const lb = db.settings.lastBackup;
+  const needBackup = ps.length && (!lb || diffDays(t, lb) >= 7);
+  let trend = '';
+  if (prev > 0) {
+    const ch = Math.round((inc - prev) / prev * 100);
+    trend = `<span class="trend ${ch >= 0 ? 'up' : 'down'}">${ic(ch >= 0 ? 'arrowUp' : 'arrowDown', 'xs')}${Math.abs(ch)}% عن الشهر اللي فات</span>`;
+  }
+  const h = new Date().getHours();
+  $('#app').innerHTML = `<div class="view">
+    <div class="hello"><span>${h < 12 ? 'صباح الخير' : 'مساء الخير'} 👋</span>${esc(todayLong())}</div>
+    ${needBackup ? `<div class="banner">${ic('alert')}<div class="t">${lb ? 'آخر نسخة احتياطية من ' + diffDays(t, lb) + ' يوم' : 'لسه معملتش نسخة احتياطية'}</div><button onclick="exportData(true)">احفظ على درايف</button></div>` : ''}
+    <div class="hero">
+      <div class="lbl"><span>دخل شهر ${MONTHS[+ym.slice(5) - 1]}</span>${trend}</div>
+      <div class="amt">${num(inc)} <small>جنيه</small></div>
+      <div class="prog"><i style="width:${pct}%"></i></div>
+      <div class="sub"><span>اتحصّل ${pct}% من المتوقع</span><span>المتوقع ${money(expected)}</span></div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><div class="ic teal">${ic('users')}</div><b>${ps.length}</b><small>لاعب</small></div>
+      <div class="tile"><div class="ic green">${ic('check')}</div><b>${active}</b><small>اشتراك ساري</small></div>
+      <div class="tile"><div class="ic red">${ic('clock')}</div><b>${late.length}</b><small>متأخر</small></div>
+    </div>
+    ${!ps.length ? `<div class="card welcome" style="margin-top:16px"><div class="ic lime">${ic('dumbbell')}</div><b>أهلاً بيك 👋</b><div class="muted">ابدأ بإضافة أول لاعب، والبرنامج هيتابع الاشتراكات والدخل لوحده.</div><button class="btn primary" style="margin-top:16px" onclick="openPlayerForm()">${ic('plus')} إضافة أول لاعب</button></div>` : `
+    <div class="sec"><h2>${H('alert', 'red', 'متأخرين عن الدفع')} <span class="count red">${late.length}</span></h2>${late.length ? `<span class="hint">مستحق ${money(lateMoney)}</span>` : ''}</div>
+    ${late.length ? `<div class="list">${late.map(playerRow).join('')}</div>` : emptyBox('check', 'green', 'مفيش حد متأخر، كله دافع 👌')}
+    <div class="sec"><h2>${H('hourglass', 'amber', 'هيخلص قريب')} <span class="count amber">${soon.length}</span></h2><span class="hint">خلال ${db.settings.soonDays} أيام</span></div>
+    ${soon.length ? `<div class="list">${soon.map(playerRow).join('')}</div>` : emptyBox('clock', 'amber', 'مفيش اشتراكات هتخلص قريب')}`}
+  </div>`;
+}
+
+function renderPlayers() {
+  const counts = { all: db.players.length, ok: 0, soon: 0, late: 0 };
+  db.players.forEach(p => counts[status(p).k]++);
+  const chip = (k, t) => `<button class="${ui.filter === k ? 'on' : ''}" onclick="ui.filter='${k}';render()">${t} · ${counts[k]}</button>`;
+  $('#app').innerHTML = `<div class="view">
+    <div class="sec" style="margin-top:0"><h2>${H('users', 'teal', 'اللاعبين')} <span class="count">${counts.all}</span></h2>
+      <button class="btn primary sm" onclick="openPlayerForm()">${ic('plus')} لاعب جديد</button></div>
+    <div class="search">${ic('search')}<input id="search" placeholder="ابحث بالاسم أو رقم الموبايل..." value="${esc(ui.q)}" oninput="ui.q=this.value;renderPlayerList()"></div>
+    <div class="seg">${chip('all', 'الكل')}${chip('ok', 'ساري')}${chip('soon', 'قرب يخلص')}${chip('late', 'متأخر')}</div>
+    <div id="plist"></div></div>`;
+  renderPlayerList();
+}
+function renderPlayerList() {
+  const q = ui.q.trim().toLowerCase();
+  const list = db.players.filter(p => (ui.filter === 'all' || status(p).k === ui.filter) &&
+    (!q || p.name.toLowerCase().includes(q) || String(p.phone || '').includes(q)));
+  $('#plist').innerHTML = list.length ? `<div class="list">${sortPlayers(list).map(playerRow).join('')}</div>`
+    : emptyBox(db.players.length ? 'search' : 'users', 'teal', db.players.length ? 'مفيش نتايج' : 'لسه مفيش لاعبين. دوس + عشان تضيف أول لاعب');
+}
+
+function shiftMonth(n) { ui.month = addMonths(ui.month + '-01', n).slice(0, 7); render(); }
+function renderMoney() {
+  const ym = ui.month;
+  const pays = db.payments.filter(x => x.date.slice(0, 7) === ym).sort((a, b) => b.date.localeCompare(a.date));
+  const total = pays.reduce((s, x) => s + Number(x.amount || 0), 0);
+  const months = []; for (let i = 5; i >= 0; i--) months.push(addMonths(ym + '-01', -i).slice(0, 7));
+  const vals = months.map(monthIncome), max = Math.max(1, ...vals);
+  const prev = vals[4];
+  let trend = '';
+  if (prev > 0) { const ch = Math.round((total - prev) / prev * 100); trend = `<span class="trend ${ch >= 0 ? 'up' : 'down'}">${ic(ch >= 0 ? 'arrowUp' : 'arrowDown', 'xs')}${Math.abs(ch)}%</span>`; }
+  const isCur = ym === todayStr().slice(0, 7);
+  $('#app').innerHTML = `<div class="view">
+    <div class="card monthpick">
+      <button class="iconbtn" onclick="shiftMonth(-1)" aria-label="الشهر اللي فات">${ic('chevR')}</button>
+      <div><small>${isCur ? 'الشهر الحالي' : 'الشهر'}</small><b>${monthName(ym)}</b></div>
+      <button class="iconbtn" onclick="shiftMonth(1)" aria-label="الشهر الجاي">${ic('chevL')}</button>
+    </div>
+    <div class="hero" style="margin-top:12px">
+      <div class="lbl"><span>إجمالي الدخل</span>${trend}</div>
+      <div class="amt">${num(total)} <small>جنيه</small></div>
+      <div class="sub"><span>${pays.length} دفعة</span><span>${pays.length ? 'متوسط الدفعة ' + money(Math.round(total / pays.length)) : ''}</span></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="sec" style="margin:0 0 6px"><h2 style="font-size:14px">${H('arrowUp', 'teal', 'آخر 6 شهور')}</h2><span class="hint">دوس على أي شهر</span></div>
+      <div class="chart">${months.map((m, i) => `<div class="col ${m === ym ? 'cur' : ''}" onclick="ui.month='${m}';render()"><em>${vals[i] ? num(vals[i]) : ''}</em><i style="height:${Math.round(vals[i] / max * 78)}%"></i><span>${MONTHS[+m.slice(5) - 1]}</span></div>`).join('')}</div>
+    </div>
+    <div class="sec"><h2>${H('receipt', 'lime', 'الدفعات')} <span class="count">${pays.length}</span></h2></div>
+    ${pays.length ? `<div class="list">${pays.map(x => `<div class="pay">
+        ${avatar(x.playerName, 'sm')}
+        <div class="info"><div class="nm">${esc(x.playerName)}</div><div class="meta">${showDate(x.date)} · ${x.months} شهر${x.note ? ' · ' + esc(x.note) : ''}</div></div>
+        <span class="amt">${money(x.amount)}</span>
+        <button class="iconbtn del" onclick="delPayment('${x.id}')" aria-label="حذف">${ic('trash')}</button>
+      </div>`).join('')}</div>` : emptyBox('money', 'lime', 'مفيش دفعات في الشهر ده')}
+  </div>`;
+}
+
+function renderSettings() {
+  const s = db.settings;
+  const swRow = (key, icon, color, title, sub, on) => `<label class="setrow"><div class="ic ${color}">${ic(icon)}</div><div class="t"><b>${title}</b><small>${sub}</small></div><input type="checkbox" class="swi" ${on ? 'checked' : ''} onchange="setToggle('${key}',this)"><span class="sw"></span></label>`;
+  const row = (icon, color, title, sub, act) => `<button class="setrow" onclick="${act}"><div class="ic ${color}">${ic(icon)}</div><div class="t"><b>${title}</b><small>${sub}</small></div>${ic('chevL')}</button>`;
+  $('#app').innerHTML = `<div class="view">
+    <div class="sec" style="margin-top:0"><h2>${H('shield', 'teal', 'النسخ الاحتياطي')}</h2><span class="hint">آخر نسخة: ${s.lastBackup ? showDate(s.lastBackup) : 'لسه'}</span></div>
+    <div class="list">
+      ${row('cloud', 'lime', 'حفظ على Google Drive', 'دوس واختار "Drive" من القائمة اللي هتظهر', 'exportData(true)')}
+      ${row('share', 'green', 'ابعت النسخة على واتساب', 'ابعتها لنفسك عشان تبقى معاك', 'exportData(true)')}
+      ${row('down', 'teal', 'تحميل النسخة على الموبايل', 'تتحفظ في التنزيلات', 'exportData(false)')}
+      ${row('up', 'amber', 'استرجاع من نسخة', 'لو غيرت الموبايل أو البيانات اتمسحت', "$('#importFile').click()")}
+    </div>
+    <div class="note">${ic('info')}<span>البيانات متخزنة على الموبايل ده. احفظ نسخة على Google Drive كل أسبوع، ولو الموبايل ضاع أو اتغيّر، نزّل البرنامج على الجديد ودوس "استرجاع من نسخة" واختار الملف من Drive.</span></div>
+
+    <div class="sec"><h2>${H('bell', 'amber', 'الأصوات والإشعارات')}</h2></div>
+    <div class="list">
+      ${swRow('sound', 'volume', 'lime', 'المؤثرات الصوتية', 'صوت مع كل ضغطة ونغمة للدفع والتنبيهات', s.sound !== false)}
+      ${swRow('vibrate', 'vibrate', 'teal', 'الاهتزاز', 'اهتزاز خفيف مع الضغط والإشعارات', s.vibrate !== false)}
+      ${swRow('notify', 'bell', 'amber', 'إشعارات الموبايل', 'تنبيه يومي بالمتأخرين على شاشة الموبايل', !!s.notify && 'Notification' in window && Notification.permission === 'granted')}
+      ${row('bell', 'red', 'تجربة الإشعار', 'شوف شكل الإشعار وصوته', 'testNotif()')}
+    </div>
+
+    <div class="sec"><h2>${H('sliders', 'lime', 'الإعدادات')}</h2></div>
+    <form class="card" onsubmit="saveSettings(event)">
+      <div class="sub-h" style="margin-top:0">بيانات الجيم</div>
+      <label>اسم الجيم</label><input name="gymName" value="${esc(s.gymName)}" required>
+      <div class="row2">
+        <div><label>سعر الشهر</label><input name="defaultPrice" type="number" min="0" inputmode="numeric" value="${s.defaultPrice}"></div>
+        <div><label>نبهني قبلها بـ (أيام)</label><input name="soonDays" type="number" min="0" max="30" inputmode="numeric" value="${s.soonDays}"></div>
+      </div>
+      <div class="sub-h">رسايل الواتساب</div>
+      <label>للمتأخر</label><textarea name="waLate" rows="4">${esc(s.waLate)}</textarea>
+      <label>لقرب الانتهاء</label><textarea name="waSoon" rows="4">${esc(s.waSoon)}</textarea>
+      <div class="muted" style="font-size:12px;margin-top:8px">الكلمات دي بتتغير لوحدها: {الاسم} {الجيم} {التاريخ} {المبلغ} {الأيام}</div>
+      <button class="btn primary full" style="margin-top:16px">${ic('check')} حفظ الإعدادات</button>
+    </form>
+
+    <button class="btn danger full" style="margin-top:22px" onclick="wipeAll()">${ic('trash')} مسح كل البيانات</button>
+    <div class="footer">${esc(s.gymName)} · الإصدار 2.0<br>${db.players.length} لاعب · ${db.payments.length} دفعة</div>
+  </div>`;
+}
+
+/* ================= النوافذ ================= */
+function openModal(html) { $('#sheet').innerHTML = '<div class="grab"></div>' + html; $('#sheet').scrollTop = 0; $('#modal').classList.add('open'); }
+function closeModal() { $('#modal').classList.remove('open'); }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+function openPlayerForm(id) {
+  const p = id ? player(id) : null;
+  const s = db.settings, t = todayStr();
+  openModal(`<h3>${p ? 'تعديل بيانات اللاعب' : 'لاعب جديد'}</h3>
+  <div class="lead">${p ? esc(p.name) : 'سجّل بيانات اللاعب والاشتراك'}</div>
+  <form onsubmit="savePlayer(event,'${p ? p.id : ''}')" oninput="pfCalc(this,event)">
+    <label>الاسم *</label><input name="name" required value="${esc(p ? p.name : '')}" autocomplete="off" placeholder="اسم اللاعب">
+    <div class="row2">
+      <div><label>رقم الموبايل</label><input name="phone" type="tel" inputmode="tel" class="ltr" style="text-align:right" placeholder="01xxxxxxxxx" value="${esc(p ? p.phone : '')}"></div>
+      <div><label>سعر الشهر</label><input name="price" type="number" min="0" inputmode="numeric" value="${p ? p.price : s.defaultPrice}"></div>
+    </div>
+    ${p ? `
+      <label>تاريخ انتهاء الاشتراك (لتصحيحه يدوياً)</label><input name="end" type="date" value="${p.end}" required>
+    ` : `
+      <label>تاريخ بداية الاشتراك</label><input name="start" type="date" value="${t}" required>
+      <label class="toggle"><span>دفع الاشتراك دلوقتي</span><input type="checkbox" name="paid" class="swi" checked><span class="sw"></span></label>
+      <div id="paidBox" class="row2">
+        <div><label>عدد الشهور</label><input name="months" type="number" min="1" max="24" value="1" inputmode="numeric"></div>
+        <div><label>المبلغ المدفوع</label><input name="amount" type="number" min="0" inputmode="numeric" value="${s.defaultPrice}"></div>
+      </div>
+      <div class="note" id="pfPrev"></div>
+    `}
+    <label>ملاحظات</label><input name="notes" value="${esc(p ? p.notes : '')}" placeholder="اختياري">
+    <div class="actions"><button class="btn primary">${ic('check')} حفظ</button><button type="button" class="btn ghost" onclick="closeModal()">إلغاء</button></div>
+  </form>`);
+  if (!p) pfCalc($('#sheet form'));
+  setTimeout(() => { if (!p) $('#sheet input[name=name]').focus(); }, 80);
+}
+function pfCalc(f, e) {
+  if (!f.start) return;
+  if (!(e && e.target && e.target.name === 'amount')) f.amount.value = (Number(f.price.value) || 0) * (Number(f.months.value) || 1);
+  const paid = f.paid.checked;
+  $('#paidBox').style.display = paid ? '' : 'none';
+  const start = f.start.value || todayStr();
+  $('#pfPrev').innerHTML = paid
+    ? `${ic('info')}<span>الاشتراك هيخلص يوم <b>${showDate(addMonths(start, Number(f.months.value) || 1))}</b> وهيتسجل <b>${money(f.amount.value)}</b> في دخل ${monthName(start.slice(0, 7))}</span>`
+    : `${ic('info')}<span>هيتسجل اللاعب <b style="color:var(--red)">من غير دفع</b> وهيظهر في المتأخرين</span>`;
+}
+async function savePlayer(e, id) {
+  e.preventDefault();
+  const f = e.target, name = f.name.value.trim();
+  if (!name) return;
+  if (id) {
+    const p = player(id);
+    Object.assign(p, { name, phone: f.phone.value.trim(), price: Number(f.price.value) || 0, end: f.end.value, notes: f.notes.value.trim() });
+    save(); closeModal(); render(); toast('اتحفظت التعديلات'); Sound.play('success');
+    return;
+  }
+  if (db.players.some(p => p.name.trim() === name) && !(await ask(`فيه لاعب اسمه "${name}" بالفعل.\nتضيفه برضه؟`, { ok: 'أيوه ضيفه' }))) return;
+  const start = f.start.value || todayStr();
+  const paid = f.paid.checked, months = Math.max(1, Number(f.months.value) || 1);
+  const p = { id: uid(), name, phone: f.phone.value.trim(), price: Number(f.price.value) || 0, start,
+    end: paid ? addMonths(start, months) : addDays(start, -1), notes: f.notes.value.trim(), created: todayStr() };
+  db.players.push(p);
+  if (paid) db.payments.push({ id: uid(), playerId: p.id, playerName: name, amount: Number(f.amount.value) || 0, date: start, months, note: 'اشتراك جديد' });
+  save(); closeModal(); render(); toast('اتضاف ' + name);
+  if (paid) Sound.play('coin'); else Sound.play('success');
+  buzz([15, 40, 15]);
+}
+
+function openRenew(id) {
+  const p = player(id), st = status(p);
+  openModal(`<div class="profile">${avatar(p.name)}<div class="info"><h3>تجديد الاشتراك</h3><div class="lead">${esc(p.name)} · <span class="pill ${st.k}">${st.label}</span></div></div></div>
+  <form onsubmit="saveRenew(event,'${id}')" oninput="rnCalc(this,'${id}',event)">
+    <label>المدة</label>
+    <div class="seg" id="rnSeg" style="margin:0">${[1, 2, 3, 6].map(m => `<button type="button" class="${m === 1 ? 'on' : ''}" onclick="rnPick(this,${m})">${m === 1 ? 'شهر' : m === 2 ? 'شهرين' : m + ' شهور'}</button>`).join('')}</div>
+    <div class="row2">
+      <div><label>عدد الشهور</label><input name="months" type="number" min="1" max="24" value="1" inputmode="numeric"></div>
+      <div><label>المبلغ المدفوع</label><input name="amount" type="number" min="0" inputmode="numeric" value="${p.price}"></div>
+    </div>
+    <label>تاريخ الدفع</label><input name="date" type="date" value="${todayStr()}" required>
+    ${st.k === 'late' ? `<label>الاشتراك الجديد يبدأ من</label>
+      <select name="base"><option value="today">تاريخ الدفع (الأيام اللي فاتت مش محسوبة)</option><option value="end">تاريخ الانتهاء القديم ${showDate(p.end)}</option></select>` : ''}
+    <div class="note" id="rnPrev"></div>
+    <div class="actions"><button class="btn primary">${ic('check')} تأكيد الدفع</button><button type="button" class="btn ghost" onclick="closeModal()">إلغاء</button></div>
+  </form>`);
+  rnCalc($('#sheet form'), id);
+}
+function rnPick(btn, m) {
+  const f = btn.closest('form');
+  f.months.value = m;
+  f.dispatchEvent(new Event('input', { bubbles: true }));
+}
+function rnNewEnd(f, p) {
+  const months = Math.max(1, Number(f.months.value) || 1);
+  const pd = f.date.value || todayStr();
+  let base = p.end;
+  if (status(p).k === 'late') base = f.base.value === 'end' ? p.end : pd;
+  return addMonths(base, months);
+}
+function rnCalc(f, id, e) {
+  const p = player(id), m = Number(f.months.value) || 1;
+  if (!(e && e.target && e.target.name === 'amount')) f.amount.value = p.price * m;
+  document.querySelectorAll('#rnSeg button').forEach((b, i) => b.classList.toggle('on', [1, 2, 3, 6][i] === m));
+  $('#rnPrev').innerHTML = `${ic('cal')}<span>الاشتراك الجديد هيخلص يوم <b>${showDate(rnNewEnd(f, p))}</b></span>`;
+}
+function saveRenew(e, id) {
+  e.preventDefault();
+  const f = e.target, p = player(id);
+  const months = Math.max(1, Number(f.months.value) || 1);
+  const newEnd = rnNewEnd(f, p);
+  const amount = Number(f.amount.value) || 0;
+  db.payments.push({ id: uid(), playerId: id, playerName: p.name, amount, date: f.date.value || todayStr(), months, note: 'تجديد', prevEnd: p.end });
+  p.end = newEnd; delete p.lastReminded;
+  save(); closeModal(); render(); toast(`اتسجل ${money(amount)} من ${p.name}`);
+  Sound.play('coin'); buzz([15, 40, 15]);
+}
+
+function showPlayer(id) {
+  const p = player(id), st = status(p);
+  const pays = db.payments.filter(x => x.playerId === id).sort((a, b) => b.date.localeCompare(a.date));
+  const total = pays.reduce((s, x) => s + Number(x.amount || 0), 0);
+  const pct = st.k === 'late' ? 100 : Math.max(4, Math.min(100, Math.round(st.days / 30 * 100)));
+  const color = st.k === 'late' ? 'var(--red)' : st.k === 'soon' ? 'var(--amber)' : 'linear-gradient(90deg,var(--teal),var(--green))';
+  openModal(`<div class="profile">${avatar(p.name, 'lg')}<div class="info"><h3>${esc(p.name)}</h3><span class="pill ${st.k}">${st.label}</span></div></div>
+    <div class="kv">
+      <div><small>الموبايل</small><b class="ltr">${p.phone ? esc(p.phone) : '—'}</b></div>
+      <div><small>سعر الشهر</small><b>${money(p.price)}</b></div>
+      <div><small>مشترك من</small><b>${showDate(p.start)}</b></div>
+      <div><small>إجمالي اللي دفعه</small><b style="color:var(--accent)">${money(total)}</b></div>
+    </div>
+    <div class="period">
+      <div class="r"><span>الاشتراك بيخلص</span><b style="color:var(--text)">${showDate(p.end)}</b></div>
+      <div class="bar2"><i style="width:${pct}%;background:${color}"></i></div>
+    </div>
+    ${p.notes ? `<div class="note">${ic('info')}<span>${esc(p.notes)}</span></div>` : ''}
+    <div class="actions">
+      <button class="btn primary" onclick="openRenew('${id}')">${ic('renew')} تجديد</button>
+      ${p.phone ? `<button class="btn wa" onclick="sendWa('${id}')">${ic('chat')} واتساب</button>` : ''}
+      <button class="btn" onclick="openPlayerForm('${id}')">${ic('edit')} تعديل</button>
+    </div>
+    <div class="sec"><h2>${H('receipt', 'lime', 'سجل الدفع')} <span class="count">${pays.length}</span></h2></div>
+    ${pays.length ? `<div class="list">${pays.map(x => `<div class="pay"><div class="ic lime" style="margin:0">${ic('money')}</div><div class="info"><div class="nm">${showDate(x.date)}</div><div class="meta">${x.months} شهر · ${esc(x.note || '')}</div></div><span class="amt">${money(x.amount)}</span></div>`).join('')}</div>` : emptyBox('money', 'lime', 'مفيش دفعات')}
+    <button class="btn danger full" style="margin-top:18px" onclick="delPlayer('${id}')">${ic('trash')} حذف اللاعب</button>`);
+}
+
+/* ================= حذف ================= */
+async function delPlayer(id) {
+  const p = player(id);
+  if (!(await ask(`حذف "${p.name}"؟\nالدفعات بتاعته هتفضل محسوبة في الدخل.`, { ok: 'احذف', danger: true }))) return;
+  db.players = db.players.filter(x => x.id !== id);
+  save(); closeModal(); render(); toast('اتحذف اللاعب'); Sound.play('delete');
+}
+async function delPayment(id) {
+  const x = db.payments.find(y => y.id === id);
+  if (!(await ask(`حذف دفعة ${x.playerName} بمبلغ ${money(x.amount)}؟`, { ok: 'احذف', danger: true }))) return;
+  const p = player(x.playerId);
+  const isLast = p && x.prevEnd && !db.payments.slice(db.payments.indexOf(x) + 1).some(y => y.playerId === p.id);
+  if (isLast && await ask(`ترجّع تاريخ انتهاء اشتراك ${p.name} لـ ${showDate(x.prevEnd)} زي ما كان قبل الدفعة دي؟`, { ok: 'أيوه رجّعه', cancel: 'لأ' })) p.end = x.prevEnd;
+  db.payments = db.payments.filter(y => y.id !== id);
+  save(); render(); toast('اتحذفت الدفعة'); Sound.play('delete');
+}
+async function wipeAll() {
+  const v = await ask('هتمسح كل اللاعبين والدفعات نهائياً!\nللتأكيد اكتب كلمة: مسح', { ok: 'امسح كل حاجة', danger: true, input: 'مسح' });
+  if (v !== 'مسح') return;
+  db = { settings: { ...db.settings, lastBackup: null }, players: [], payments: [] };
+  save(); render(); toast('اتمسحت كل البيانات'); Sound.play('delete');
+}
+
+/* ================= الإعدادات والنسخ ================= */
+function saveSettings(e) {
+  e.preventDefault();
+  const f = e.target;
+  Object.assign(db.settings, { gymName: f.gymName.value.trim() || 'الجيم', defaultPrice: Number(f.defaultPrice.value) || 0,
+    soonDays: Math.max(0, Number(f.soonDays.value) || 0), waLate: f.waLate.value, waSoon: f.waSoon.value });
+  save(); render(); toast('اتحفظت الإعدادات'); Sound.play('success');
+}
+async function exportData(share) {
+  db.settings.lastBackup = todayStr(); save();
+  const json = JSON.stringify(db, null, 1);
+  const name = `gym-backup-${todayStr()}.json`;
+  const file = new File([json], name, { type: 'application/json' });
+  if (share && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'نسخة احتياطية - ' + db.settings.gymName }); render(); toast('اتعملت النسخة'); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  render(); toast('اتحملت النسخة'); Sound.play('success');
+}
+$('#importFile').addEventListener('change', e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = async () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!Array.isArray(d.players) || !Array.isArray(d.payments)) throw 0;
+      if (!(await ask(`النسخة فيها ${d.players.length} لاعب و ${d.payments.length} دفعة.\nهتستبدل البيانات الحالية. متأكد؟`, { ok: 'استرجع' }))) return;
+      d.settings = Object.assign({}, DEFAULTS, d.settings || {});
+      db = d; save(); render(); toast('اترجعت البيانات');
+    } catch (err) { ask('الملف ده مش نسخة احتياطية صحيحة', { ok: 'تمام', cancel: null }); }
+  };
+  r.readAsText(file);
+});
+
+/* ================= الترخيص (التحكم عن بعد) =================
+   البرنامج بيقرا ملف license.json من الاستضافة بتاعتك كل ما يتفتح.
+   status: "active" = شغال  |  "locked" = مقفول  |  "paid" = اتدفع، يتفتح للأبد ومبيتحققش تاني
+   until:  "2026-12-31" (اختياري) = يتقفل لوحده بعد التاريخ ده (فترة تجريبية)
+   لو الموبايل فضل من غير نت أكتر من MAX_OFFLINE_DAYS يوم، البرنامج بيطلب نت عشان يتحقق. */
+const LICENSE_URL = 'license.json';
+const MAX_OFFLINE_DAYS = 5;
+const LIC_KEY = 'gymLic_v1';
+
+function licRead() { try { return JSON.parse(localStorage.getItem(LIC_KEY)) || {}; } catch (e) { return {}; } }
+function licWrite(l) { try { localStorage.setItem(LIC_KEY, JSON.stringify(l)); } catch (e) {} }
+
+async function checkLicense(manual) {
+  const lic = licRead();
+  if (lic.status === 'paid') { applyLicense(lic); return; } // اتدفع خلاص: مفيش أي تحقق تاني
+  if (!lic.firstSeen) lic.firstSeen = todayStr();
+  try {
+    const r = await fetch(LICENSE_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    Object.assign(lic, { status: d.status, until: d.until || null, message: d.message || '', contact: d.contact || '', price: d.price || '', instapay: d.instapay || '', checked: todayStr() });
+  } catch (e) {
+    if (manual) ask('مش قادر يتصل بالإنترنت.\nاتأكد إن النت شغال وحاول تاني.', { ok: 'تمام', cancel: null });
+  }
+  licWrite(lic);
+  applyLicense(lic);
+}
+function applyLicense(lic) {
+  const t = todayStr();
+  let msg = '';
+  if (lic.status === 'paid') msg = '';
+  else if (lic.status === 'locked') msg = lic.message || 'البرنامج متوقف مؤقتاً. تواصل مع المطوّر.';
+  else if (lic.until && t > lic.until) msg = lic.message || 'انتهت الفترة التجريبية. تواصل مع المطوّر لتفعيل البرنامج.';
+  else if (diffDays(t, lic.checked || lic.firstSeen || t) > MAX_OFFLINE_DAYS) msg = 'البرنامج محتاج يتصل بالإنترنت مرة عشان يتحقق من التفعيل. شغّل النت ودوس "حاول تاني".';
+  const wasLocked = !$('#lock').hidden;
+  $('#lock').hidden = !msg;
+  if (msg && !wasLocked) Sound.play('error');
+  $('#lockMsg').textContent = msg;
+  $('#lockPrice').innerHTML = msg ? priceCard(lic) : '';
+  const wa = waDev(`أهلاً، عايز أفعّل برنامج ${db.settings.gymName} 👋`);
+  $('#lockWa').hidden = !wa; if (wa) $('#lockWa').href = wa;
+  const bar = $('#trialBar');
+  if (!msg && lic.until && lic.status !== 'paid') {
+    const left = diffDays(lic.until, t);
+    bar.hidden = false;
+    bar.textContent = (left === 0 ? 'نسخة تجريبية · آخر يوم النهاردة' : `نسخة تجريبية · باقي ${left} يوم`) + ' · اعرف السعر';
+  } else bar.hidden = true;
+}
+applyLicense(licRead());
+const licReady = checkLicense();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkLicense(); render(); dailyAlert(); } });
+setInterval(checkLicense, 30 * 60 * 1000);
+
+/* ================= التشغيل ================= */
+function go(tab) { ui.tab = tab; closeModal(); render(); window.scrollTo(0, 0); }
+document.querySelectorAll('nav.tabs button[data-tab]').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+$('#splashName').textContent = db.settings.gymName;
+render();
+syncSummary();
+setTimeout(async () => {
+  const s = $('#splash'); s.style.opacity = 0; setTimeout(() => s.remove(), 450);
+  await Promise.race([licReady, new Promise(r => setTimeout(r, 1500))]);
+  if (!$('#lock').hidden) return;
+  if (!db.settings.welcomed) openWelcome(); else setTimeout(dailyAlert, 400);
+}, 900);
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').then(() => { if (db.settings.notify) registerPeriodic(); }).catch(() => {});
+}
+</script>
+</body>
+</html>
