@@ -90,6 +90,9 @@ main{padding:16px 16px 130px;max-width:680px;margin:0 auto}
 .btns{display:flex;gap:6px}
 .pill{font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:99px;white-space:nowrap}
 .pill.late{background:var(--redbg);color:var(--red)} .pill.soon{background:var(--amberbg);color:var(--amber)} .pill.ok{background:var(--greenbg);color:var(--green)}
+.pill.stopped{background:rgba(139,149,173,.15);color:var(--muted)}
+.p.stopped .av{filter:grayscale(1);opacity:.6}
+.p.stopped .nm{color:var(--muted)}
 .iconbtn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);display:grid;place-items:center;cursor:pointer;flex:none;color:var(--text);transition:transform .1s}
 .iconbtn:active{transform:scale(.92)}
 .iconbtn.wa{background:rgba(37,211,102,.12);border-color:rgba(37,211,102,.3);color:var(--wa)}
@@ -377,6 +380,7 @@ const I = {
   vibrate: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M3 8v8M21 8v8M11 17.5h2"/>',
   cloud: '<path d="M7 18h10.5a4.5 4.5 0 0 0 .6-8.96A6 6 0 0 0 6.3 10.1 4 4 0 0 0 7 18z"/><path d="M12 11v5M9.5 13.5 12 11l2.5 2.5"/>'
 };
+I.pause = '<rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/>';
 const H = (icon, color, text) => `<span class="ic ${color} sm">${ic(icon)}</span>${text}`;
 const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24">${I[n]}</svg>`;
 const AV = ['#c6f432', '#4fd1c5', '#ffb84d', '#a78bfa', '#60a5fa', '#f472b6', '#34d399', '#fb923c'];
@@ -388,6 +392,7 @@ function avatar(name, cls = '') {
 }
 
 function status(p) {
+  if (p.stopped) return { k: 'stopped', label: 'موقوف', days: 0 };
   const left = diffDays(p.end, todayStr());
   if (left < 0) return { k: 'late', label: `متأخر ${daysWord(-left)}`, days: -left };
   if (left === 0) return { k: 'soon', label: 'ينتهي اليوم', days: 0 };
@@ -395,7 +400,7 @@ function status(p) {
   return { k: 'ok', label: `يتبقى ${daysWord(left)}`, days: left };
 }
 function sortPlayers(list) {
-  const rank = { late: 0, soon: 1, ok: 2 };
+  const rank = { late: 0, soon: 1, ok: 2, stopped: 3 };
   return list.slice().sort((a, b) => {
     const sa = status(a), sb = status(b);
     if (rank[sa.k] !== rank[sb.k]) return rank[sa.k] - rank[sb.k];
@@ -567,7 +572,7 @@ function backupNudge() {
 // ملخص صغير بيتخزن عشان الـ Service Worker يقدر يبعت إشعار والبرنامج مقفول
 function syncSummary() {
   if (!('caches' in window)) return;
-  const s = { gymName: db.settings.gymName, soonDays: db.settings.soonDays, notify: !!db.settings.notify, players: db.players.map(p => ({ e: p.end })) };
+  const s = { gymName: db.settings.gymName, soonDays: db.settings.soonDays, notify: !!db.settings.notify, players: db.players.filter(p => !p.stopped).map(p => ({ e: p.end })) };
   caches.open('gym-data').then(c => c.put('./__summary', new Response(JSON.stringify(s), { headers: { 'Content-Type': 'application/json' } }))).catch(() => {});
 }
 function markNotified(day) {
@@ -696,9 +701,9 @@ function render() {
 
 function playerRow(p) {
   const st = status(p);
-  const pct = st.k === 'late' ? 100 : Math.max(4, Math.min(100, Math.round(st.days / 30 * 100)));
-  const color = st.k === 'late' ? 'var(--red)' : st.k === 'soon' ? 'var(--amber)' : 'linear-gradient(90deg,var(--teal),var(--green))';
-  return `<div class="p" onclick="showPlayer('${p.id}')">
+  const pct = st.k === 'late' || st.k === 'stopped' ? 100 : Math.max(4, Math.min(100, Math.round(st.days / 30 * 100)));
+  const color = st.k === 'stopped' ? 'var(--line)' : st.k === 'late' ? 'var(--red)' : st.k === 'soon' ? 'var(--amber)' : 'linear-gradient(90deg,var(--teal),var(--green))';
+  return `<div class="p ${st.k === 'stopped' ? 'stopped' : ''}" onclick="showPlayer('${p.id}')">
     ${avatar(p.name)}
     <div class="info">
       <div class="nm">${esc(p.name)}</div>
@@ -709,7 +714,7 @@ function playerRow(p) {
     <div class="side">
       <span class="pill ${st.k}">${st.label}</span>
       <div class="btns">
-        ${st.k !== 'ok' ? `<button class="iconbtn wa" onclick="event.stopPropagation();sendWa('${p.id}')" aria-label="تذكير واتساب">${ic('wa')}</button>` : ''}
+        ${st.k === 'late' || st.k === 'soon' ? `<button class="iconbtn wa" onclick="event.stopPropagation();sendWa('${p.id}')" aria-label="تذكير واتساب">${ic('wa')}</button>` : ''}
         <button class="iconbtn go" onclick="event.stopPropagation();openRenew('${p.id}')" aria-label="تجديد">${ic('renew')}</button>
       </div>
     </div>
@@ -718,7 +723,7 @@ function playerRow(p) {
 const emptyBox = (icon, color, text) => `<div class="empty"><div class="ic ${color}">${ic(icon)}</div>${text}</div>`;
 
 function renderHome() {
-  const ps = db.players, t = todayStr(), ym = t.slice(0, 7);
+  const ps = db.players.filter(p => !p.stopped), t = todayStr(), ym = t.slice(0, 7);
   const late = sortPlayers(ps.filter(p => status(p).k === 'late'));
   const soon = sortPlayers(ps.filter(p => status(p).k === 'soon'));
   const active = ps.length - late.length;
@@ -748,7 +753,7 @@ function renderHome() {
       <div class="tile"><div class="ic green">${ic('check')}</div><b>${active}</b><small>اشتراك ساري</small></div>
       <div class="tile"><div class="ic red">${ic('clock')}</div><b>${late.length}</b><small>متأخر</small></div>
     </div>
-    ${!ps.length ? `<div class="card welcome" style="margin-top:16px"><div class="ic lime">${ic('dumbbell')}</div><b>مرحباً بك 👋</b><div class="muted">ابدأ بإضافة أول لاعب، وسيتابع البرنامج الاشتراكات والدخل تلقائياً.</div><button class="btn primary" style="margin-top:16px" onclick="openPlayerForm()">${ic('plus')} إضافة أول لاعب</button></div>` : `
+    ${!db.players.length ? `<div class="card welcome" style="margin-top:16px"><div class="ic lime">${ic('dumbbell')}</div><b>مرحباً بك 👋</b><div class="muted">ابدأ بإضافة أول لاعب، وسيتابع البرنامج الاشتراكات والدخل تلقائياً.</div><button class="btn primary" style="margin-top:16px" onclick="openPlayerForm()">${ic('plus')} إضافة أول لاعب</button></div>` : `
     <div class="sec"><h2>${H('alert', 'red', 'المتأخرون عن الدفع')} <span class="count red">${late.length}</span></h2>${late.length ? `<span class="hint">المستحق ${money(lateMoney)}</span>` : ''}</div>
     ${late.length ? `<div class="list">${late.map(playerRow).join('')}</div>` : emptyBox('check', 'green', 'لا يوجد متأخرون، الجميع سدّدوا 👌')}
     <div class="sec"><h2>${H('hourglass', 'amber', 'ينتهي قريباً')} <span class="count amber">${soon.length}</span></h2><span class="hint">خلال ${db.settings.soonDays} أيام</span></div>
@@ -757,20 +762,20 @@ function renderHome() {
 }
 
 function renderPlayers() {
-  const counts = { all: db.players.length, ok: 0, soon: 0, late: 0 };
-  db.players.forEach(p => counts[status(p).k]++);
+  const counts = { all: 0, ok: 0, soon: 0, late: 0, stopped: 0 };
+  db.players.forEach(p => { const k = status(p).k; counts[k]++; if (k !== 'stopped') counts.all++; });
   const chip = (k, t) => `<button class="${ui.filter === k ? 'on' : ''}" onclick="ui.filter='${k}';render()">${t} · ${counts[k]}</button>`;
   $('#app').innerHTML = `<div class="view">
     <div class="sec" style="margin-top:0"><h2>${H('users', 'teal', 'اللاعبين')} <span class="count">${counts.all}</span></h2>
       <button class="btn primary sm" onclick="openPlayerForm()">${ic('plus')} لاعب جديد</button></div>
     <div class="search">${ic('search')}<input id="search" placeholder="ابحث بالاسم أو رقم الهاتف..." value="${esc(ui.q)}" oninput="ui.q=this.value;renderPlayerList()"></div>
-    <div class="seg">${chip('all', 'الكل')}${chip('ok', 'ساري')}${chip('soon', 'ينتهي قريباً')}${chip('late', 'متأخر')}</div>
+    <div class="seg">${chip('all', 'الكل')}${chip('ok', 'ساري')}${chip('soon', 'ينتهي قريباً')}${chip('late', 'متأخر')}${chip('stopped', 'موقوف')}</div>
     <div id="plist"></div></div>`;
   renderPlayerList();
 }
 function renderPlayerList() {
   const q = ui.q.trim().toLowerCase();
-  const list = db.players.filter(p => (ui.filter === 'all' || status(p).k === ui.filter) &&
+  const list = db.players.filter(p => (ui.filter === 'all' ? (!p.stopped || q) : status(p).k === ui.filter) &&
     (!q || p.name.toLowerCase().includes(q) || String(p.phone || '').includes(q)));
   $('#plist').innerHTML = list.length ? `<div class="list">${sortPlayers(list).map(playerRow).join('')}</div>`
     : emptyBox(db.players.length ? 'search' : 'users', 'teal', db.players.length ? 'لا توجد نتائج' : 'لا يوجد لاعبون بعد. اضغط + لإضافة أول لاعب');
@@ -948,6 +953,7 @@ function rnNewEnd(f, p) {
   const pd = f.date.value || todayStr();
   let base = p.end;
   if (status(p).k === 'late') base = f.base.value === 'end' ? p.end : pd;
+  else if (p.stopped) base = p.end >= pd ? p.end : pd; // الموقوف بيرجع من تاريخ الدفع
   return addMonths(base, months);
 }
 function rnCalc(f, id, e) {
@@ -963,7 +969,7 @@ function saveRenew(e, id) {
   const newEnd = rnNewEnd(f, p);
   const amount = Number(f.amount.value) || 0;
   db.payments.push({ id: uid(), playerId: id, playerName: p.name, amount, date: f.date.value || todayStr(), months, note: 'تجديد', prevEnd: p.end });
-  p.end = newEnd; delete p.lastReminded;
+  p.end = newEnd; delete p.lastReminded; delete p.stopped;
   save(); closeModal(); render(); toast(`تم تسجيل ${money(amount)} من ${p.name}`);
   Sound.play('coin'); buzz([15, 40, 15]);
 }
@@ -972,8 +978,8 @@ function showPlayer(id) {
   const p = player(id), st = status(p);
   const pays = db.payments.filter(x => x.playerId === id).sort((a, b) => b.date.localeCompare(a.date));
   const total = pays.reduce((s, x) => s + Number(x.amount || 0), 0);
-  const pct = st.k === 'late' ? 100 : Math.max(4, Math.min(100, Math.round(st.days / 30 * 100)));
-  const color = st.k === 'late' ? 'var(--red)' : st.k === 'soon' ? 'var(--amber)' : 'linear-gradient(90deg,var(--teal),var(--green))';
+  const pct = st.k === 'late' || st.k === 'stopped' ? 100 : Math.max(4, Math.min(100, Math.round(st.days / 30 * 100)));
+  const color = st.k === 'stopped' ? 'var(--line)' : st.k === 'late' ? 'var(--red)' : st.k === 'soon' ? 'var(--amber)' : 'linear-gradient(90deg,var(--teal),var(--green))';
   openModal(`<div class="profile">${avatar(p.name, 'lg')}<div class="info"><h3>${esc(p.name)}</h3><span class="pill ${st.k}">${st.label}</span></div></div>
     <div class="kv">
       <div><small>الهاتف</small><b class="ltr">${p.phone ? esc(p.phone) : '—'}</b></div>
@@ -987,13 +993,16 @@ function showPlayer(id) {
     </div>
     ${p.notes ? `<div class="note">${ic('info')}<span>${esc(p.notes)}</span></div>` : ''}
     <div class="actions">
-      <button class="btn primary" onclick="openRenew('${id}')">${ic('renew')} تجديد</button>
-      ${p.phone ? `<button class="btn wa" onclick="sendWa('${id}')">${ic('wa')} واتساب</button>` : ''}
+      <button class="btn primary" onclick="openRenew('${id}')">${ic('renew')} ${st.k === 'stopped' ? 'إعادة التفعيل' : 'تجديد'}</button>
+      ${p.phone && st.k !== 'stopped' ? `<button class="btn wa" onclick="sendWa('${id}')">${ic('wa')} واتساب</button>` : ''}
       <button class="btn" onclick="openPlayerForm('${id}')">${ic('edit')} تعديل</button>
     </div>
     <div class="sec"><h2>${H('receipt', 'lime', 'سجل الدفع')} <span class="count">${pays.length}</span></h2></div>
     ${pays.length ? `<div class="list">${pays.map(x => `<div class="pay"><div class="ic lime" style="margin:0">${ic('money')}</div><div class="info"><div class="nm">${showDate(x.date)}</div><div class="meta">${x.months} شهر · ${esc(x.note || '')}</div></div><span class="amt">${money(x.amount)}</span></div>`).join('')}</div>` : emptyBox('money', 'lime', 'لا توجد دفعات')}
-    <button class="btn danger full" style="margin-top:18px" onclick="delPlayer('${id}')">${ic('trash')} حذف اللاعب</button>`);
+    ${st.k === 'stopped'
+      ? `<div class="note">${ic('pause')}<span>الاشتراك موقوف منذ ${showDate(p.stopped)}. لإعادة تفعيله اضغط "إعادة التفعيل" وسجّل الدفعة.</span></div>`
+      : `<button class="btn full" style="margin-top:18px" onclick="stopPlayer('${id}')">${ic('pause')} إيقاف الاشتراك</button>`}
+    <button class="btn danger full" style="margin-top:10px" onclick="delPlayer('${id}')">${ic('trash')} حذف اللاعب</button>`);
 }
 
 /* ================= حذف ================= */
@@ -1002,6 +1011,12 @@ async function delPlayer(id) {
   if (!(await ask(`هل تريد حذف "${p.name}"؟\nستبقى دفعاته محسوبة في الدخل.`, { ok: 'احذف', danger: true }))) return;
   db.players = db.players.filter(x => x.id !== id);
   save(); closeModal(); render(); toast('تم حذف اللاعب'); Sound.play('delete');
+}
+async function stopPlayer(id) {
+  const p = player(id);
+  if (!(await ask(`هل تريد إيقاف اشتراك "${p.name}"؟\nلن يظهر ضمن المتأخرين ولن تصل عنه تنبيهات، وستبقى بياناته وسجل دفعاته محفوظة.\nيمكنك إعادة تفعيله في أي وقت.`, { ok: 'إيقاف الاشتراك' }))) return;
+  p.stopped = todayStr(); delete p.lastReminded;
+  save(); closeModal(); render(); toast('تم إيقاف اشتراك ' + p.name); Sound.play('whoosh');
 }
 async function delPayment(id) {
   const x = db.payments.find(y => y.id === id);
