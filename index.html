@@ -255,10 +255,10 @@ nav.tabs .fab::before{display:none}
     <h2>البرنامج متوقف</h2>
     <p id="lockMsg" style="line-height:1.8;color:var(--muted)"></p>
     <div id="lockPrice"></div>
-    <a class="btn wa full" id="lockWa" target="_blank" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 2.6a9.4 9.4 0 0 0-8.1 14.2L2.6 21.4l4.7-1.2A9.4 9.4 0 1 0 12 2.6z"/><path fill="currentColor" stroke="none" d="M8.7 7.3c.2-.4.5-.4.8-.4h.6c.2 0 .4.1.5.4l.8 1.9c.1.2 0 .5-.1.7l-.6.7c-.1.2-.1.4 0 .5.6 1 1.4 1.8 2.4 2.4.2.1.4.1.5 0l.7-.8c.2-.2.4-.2.7-.1l1.8.9c.3.1.4.3.4.5 0 .5-.2 1.2-.6 1.6-.5.5-1.4.8-2.3.6-1.6-.4-3.1-1.3-4.3-2.5S7.6 11.4 7.3 9.9c-.2-.9 0-1.9.6-2.5z"/></svg> ابعت صورة التحويل على واتساب</a>
-    <button class="btn primary full" onclick="checkLicense(true)">حاول تاني</button>
-    <p class="muted" style="margin-top:22px;font-size:13px">بياناتك محفوظة على الموبايل ومش هتتمسح.</p>
-    <button class="btn full" onclick="exportData(true)">خد نسخة من بياناتك</button>
+    <a class="btn wa full" id="lockWa" target="_blank" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 2.6a9.4 9.4 0 0 0-8.1 14.2L2.6 21.4l4.7-1.2A9.4 9.4 0 1 0 12 2.6z"/><path fill="currentColor" stroke="none" d="M8.7 7.3c.2-.4.5-.4.8-.4h.6c.2 0 .4.1.5.4l.8 1.9c.1.2 0 .5-.1.7l-.6.7c-.1.2-.1.4 0 .5.6 1 1.4 1.8 2.4 2.4.2.1.4.1.5 0l.7-.8c.2-.2.4-.2.7-.1l1.8.9c.3.1.4.3.4.5 0 .5-.2 1.2-.6 1.6-.5.5-1.4.8-2.3.6-1.6-.4-3.1-1.3-4.3-2.5S7.6 11.4 7.3 9.9c-.2-.9 0-1.9.6-2.5z"/></svg> أرسل صورة التحويل عبر واتساب</a>
+    <button class="btn primary full" onclick="checkLicense(true)">أعد المحاولة</button>
+    <p class="muted" style="margin-top:22px;font-size:13px">بياناتك محفوظة على الهاتف ولن تُحذف.</p>
+    <button class="btn full" onclick="exportData(true)">احصل على نسخة من بياناتك</button>
   </div>
 </div>
 
@@ -293,8 +293,8 @@ const DEFAULTS = {
   defaultPrice: 300,
   soonDays: 3,
   lastBackup: null,
-  waLate: 'أهلاً {الاسم} 👋\nاشتراكك في {الجيم} خلص يوم {التاريخ} (متأخر {الأيام} يوم).\nقيمة التجديد {المبلغ} جنيه.\nمستنيينك 💪',
-  waSoon: 'أهلاً {الاسم} 👋\nبنفكرك إن اشتراكك في {الجيم} هيخلص يوم {التاريخ}.\nقيمة التجديد {المبلغ} جنيه.\nشكراً 💪'
+  waLate: 'مرحباً {الاسم} 👋\nنودّ تذكيرك بأن اشتراكك في {الجيم} قد انتهى بتاريخ {التاريخ} (متأخر {الأيام}).\nقيمة التجديد {المبلغ} جنيه.\nبانتظارك 💪',
+  waSoon: 'مرحباً {الاسم} 👋\nنودّ تذكيرك بأن اشتراكك في {الجيم} سينتهي بتاريخ {التاريخ}.\nقيمة التجديد {المبلغ} جنيه.\nشكراً لك 💪'
 };
 let db = load();
 let ui = { tab: 'home', filter: 'all', q: '', month: todayStr().slice(0, 7) };
@@ -312,7 +312,7 @@ function load() {
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(db)); }
-  catch (e) { ask('مشكلة في الحفظ! اعمل نسخة احتياطية فوراً من الإعدادات.', { ok: 'حاضر', cancel: null }); }
+  catch (e) { ask('حدثت مشكلة في الحفظ! أنشئ نسخة احتياطية فوراً من الإعدادات.', { ok: 'حسناً', cancel: null }); }
   syncSummary();
 }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
@@ -336,6 +336,7 @@ function addMonths(s, n) {
   return fmt(d);
 }
 function addDays(s, n) { const d = parse(s); d.setDate(d.getDate() + n); return fmt(d); }
+function daysWord(n) { n = Math.abs(n); return n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? `${n} أيام` : `${n} يوماً`; }
 function diffDays(a, b) { return Math.round((parse(a) - parse(b)) / 86400000); }
 function showDate(s) { if (!s) return '-'; const [y, m, d] = s.split('-'); return `${+d}/${+m}/${y}`; }
 function monthName(ym) { const [y, m] = ym.split('-'); return MONTHS[+m - 1] + ' ' + y; }
@@ -388,10 +389,10 @@ function avatar(name, cls = '') {
 
 function status(p) {
   const left = diffDays(p.end, todayStr());
-  if (left < 0) return { k: 'late', label: `متأخر ${-left} يوم`, days: -left };
-  if (left === 0) return { k: 'soon', label: 'آخر يوم النهاردة', days: 0 };
-  if (left <= db.settings.soonDays) return { k: 'soon', label: `باقي ${left} يوم`, days: left };
-  return { k: 'ok', label: `باقي ${left} يوم`, days: left };
+  if (left < 0) return { k: 'late', label: `متأخر ${daysWord(-left)}`, days: -left };
+  if (left === 0) return { k: 'soon', label: 'ينتهي اليوم', days: 0 };
+  if (left <= db.settings.soonDays) return { k: 'soon', label: `يتبقى ${daysWord(left)}`, days: left };
+  return { k: 'ok', label: `يتبقى ${daysWord(left)}`, days: left };
 }
 function sortPlayers(list) {
   const rank = { late: 0, soon: 1, ok: 2 };
@@ -485,23 +486,23 @@ function alertLists() {
     backup: db.players.length > 0 && (!lb || diffDays(t, lb) >= 7)
   };
 }
-function lateWord(n) { return n === 1 ? 'لاعب واحد متأخر' : n === 2 ? 'لاعبين متأخرين' : n <= 10 ? `${n} لاعبين متأخرين` : `${n} لاعب متأخر`; }
-function soonWord(n) { return n === 1 ? 'اشتراك واحد هيخلص قريب' : n === 2 ? 'اشتراكين هيخلصوا قريب' : n <= 10 ? `${n} اشتراكات هتخلص قريب` : `${n} اشتراك هيخلص قريب`; }
+function lateWord(n) { return n === 1 ? 'لاعب واحد متأخر' : n === 2 ? 'لاعبان متأخران' : n <= 10 ? `${n} لاعبين متأخرين` : `${n} لاعباً متأخراً`; }
+function soonWord(n) { return n === 1 ? 'اشتراك واحد ينتهي قريباً' : n === 2 ? 'اشتراكان ينتهيان قريباً' : n <= 10 ? `${n} اشتراكات تنتهي قريباً` : `${n} اشتراكاً ينتهي قريباً`; }
 function alertText(a) {
   const parts = [];
   if (a.late.length) parts.push(lateWord(a.late.length) + ' عن الدفع');
   if (a.soon.length) parts.push(soonWord(a.soon.length));
-  return parts.length ? 'عندك ' + parts.join(' و') : '';
+  return parts.length ? 'لديك ' + parts.join(' و') : '';
 }
 function openAlerts() {
   const a = alertLists(), n = a.late.length + a.soon.length + (a.backup ? 1 : 0);
   $('#bellBtn').classList.remove('ring');
   openModal(`<div class="profile"><div class="ic amber" style="width:48px;height:48px;border-radius:16px;margin:0">${ic('bell')}</div>
-    <div class="info"><h3>التنبيهات</h3><div class="lead">${n ? n + ' تنبيه محتاج متابعة' : 'مفيش تنبيهات'}</div></div></div>
-    ${a.backup ? `<div class="banner">${ic('shield')}<div class="t">${db.settings.lastBackup ? 'آخر نسخة احتياطية من ' + diffDays(todayStr(), db.settings.lastBackup) + ' يوم' : 'لسه معملتش نسخة احتياطية'}</div><button onclick="exportData(true)">احفظ على درايف</button></div>` : ''}
-    ${a.late.length ? `<div class="sec" style="margin-top:6px"><h2>${H('alert', 'red', 'متأخرين عن الدفع')} <span class="count red">${a.late.length}</span></h2></div><div class="list">${a.late.map(playerRow).join('')}</div>` : ''}
-    ${a.soon.length ? `<div class="sec"><h2>${H('hourglass', 'amber', 'هيخلص قريب')} <span class="count amber">${a.soon.length}</span></h2></div><div class="list">${a.soon.map(playerRow).join('')}</div>` : ''}
-    ${!n ? emptyBox('check', 'green', 'كله تمام 👌 مفيش حاجة محتاجة متابعة') : ''}`);
+    <div class="info"><h3>التنبيهات</h3><div class="lead">${n ? n + ' تنبيه بحاجة إلى متابعة' : 'لا توجد تنبيهات'}</div></div></div>
+    ${a.backup ? `<div class="banner">${ic('shield')}<div class="t">${db.settings.lastBackup ? 'آخر نسخة احتياطية منذ ' + daysWord(diffDays(todayStr(), db.settings.lastBackup)) : 'لم تُنشئ نسخة احتياطية بعد'}</div><button onclick="exportData(true)">احفظ على Drive</button></div>` : ''}
+    ${a.late.length ? `<div class="sec" style="margin-top:6px"><h2>${H('alert', 'red', 'المتأخرون عن الدفع')} <span class="count red">${a.late.length}</span></h2></div><div class="list">${a.late.map(playerRow).join('')}</div>` : ''}
+    ${a.soon.length ? `<div class="sec"><h2>${H('hourglass', 'amber', 'ينتهي قريباً')} <span class="count amber">${a.soon.length}</span></h2></div><div class="list">${a.soon.map(playerRow).join('')}</div>` : ''}
+    ${!n ? emptyBox('check', 'green', 'كل شيء على ما يرام 👌 لا يوجد ما يحتاج إلى متابعة') : ''}`);
 }
 let inT, inotifAction = openAlerts;
 function showInNotif(title, body, action, icon) {
@@ -521,7 +522,7 @@ function dailyAlert() {
   let shown = false;
   if (txt && db.settings.lastAlertDay !== t) {
     db.settings.lastAlertDay = t; save(); markNotified(t);
-    showInNotif(txt, 'دوس هنا عشان تشوفهم وتبعتلهم تذكير على واتساب');
+    showInNotif(txt, 'اضغط هنا لعرضهم وإرسال تذكير لهم عبر واتساب');
     shown = true;
   }
   if (a.backup && db.settings.lastNudge !== t) setTimeout(backupNudge, shown ? 7000 : 300);
@@ -544,24 +545,24 @@ function autoSnapshot() {
 }
 async function restoreSnap(i) {
   const s = snapList()[i]; if (!s) return;
-  if (!(await ask(`ترجع البيانات زي ما كانت يوم ${showDate(s.d)}؟\n(${s.n} لاعب · ${s.p} دفعة)\nأي تعديل حصل بعد اليوم ده هيتلغي.`, { ok: 'استرجع', danger: true }))) return;
+  if (!(await ask(`هل تريد استعادة البيانات كما كانت بتاريخ ${showDate(s.d)}؟\n(${s.n} لاعب · ${s.p} دفعة)\nسيُلغى أي تعديل تمّ بعد هذا التاريخ.`, { ok: 'استعادة', danger: true }))) return;
   const d = JSON.parse(s.data);
   d.settings = Object.assign({}, DEFAULTS, d.settings || {}, { welcomed: true });
-  db = d; save(); closeModal(); render(); toast('اترجعت البيانات'); Sound.play('success');
+  db = d; save(); closeModal(); render(); toast('تمت استعادة البيانات'); Sound.play('success');
 }
 function openSnaps() {
   const s = snapList();
   openModal(`<div class="profile"><div class="ic teal" style="width:48px;height:48px;border-radius:16px;margin:0">${ic('clock')}</div>
-    <div class="info"><h3>النسخ التلقائية</h3><div class="lead">البرنامج بياخد نسخة لوحده كل يوم (آخر 7 أيام)</div></div></div>
+    <div class="info"><h3>النسخ التلقائية</h3><div class="lead">يحفظ البرنامج نسخة تلقائياً كل يوم (آخر 7 أيام)</div></div></div>
     ${s.length ? `<div class="list">${s.map((x, i) => `<div class="pay"><div class="ic teal" style="margin:0">${ic('shield')}</div>
-      <div class="info"><div class="nm">${i === 0 && x.d === todayStr() ? 'النهاردة' : showDate(x.d)}</div><div class="meta">${x.n} لاعب · ${x.p} دفعة</div></div>
-      <button class="btn sm" onclick="restoreSnap(${i})">استرجع</button></div>`).join('')}</div>` : emptyBox('clock', 'teal', 'لسه مفيش نسخ تلقائية. أول نسخة هتتاخد أول ما تضيف لاعبين.')}
-    <div class="note">${ic('info')}<span>النسخ دي على الموبايل نفسه، وبتنفع لو حصل غلط أو حاجة اتمسحت بالغلط. ولو الموبايل نفسه ضاع، هتحتاج النسخة اللي على Google Drive.</span></div>`);
+      <div class="info"><div class="nm">${i === 0 && x.d === todayStr() ? 'اليوم' : showDate(x.d)}</div><div class="meta">${x.n} لاعب · ${x.p} دفعة</div></div>
+      <button class="btn sm" onclick="restoreSnap(${i})">استعادة</button></div>`).join('')}</div>` : emptyBox('clock', 'teal', 'لا توجد نسخ تلقائية بعد. ستُحفظ أول نسخة بمجرد إضافة لاعبين.')}
+    <div class="note">${ic('info')}<span>هذه النسخ محفوظة على الهاتف نفسه، وتفيد عند حدوث خطأ أو حذف شيء عن طريق الخطأ. أما إذا فُقد الهاتف، فستحتاج إلى النسخة المحفوظة على Google Drive.</span></div>`);
 }
 function backupNudge() {
   if (!$('#lock').hidden || $('#modal').classList.contains('open')) return;
   db.settings.lastNudge = todayStr(); save();
-  showInNotif('حان وقت النسخة الاحتياطية الأسبوعية', 'دوس هنا واحفظها على Google Drive في ثانية ☁️', () => exportData(true), 'cloud');
+  showInNotif('حان وقت النسخة الاحتياطية الأسبوعية', 'اضغط هنا لحفظها على Google Drive في ثوانٍ ☁️', () => exportData(true), 'cloud');
 }
 // ملخص صغير بيتخزن عشان الـ Service Worker يقدر يبعت إشعار والبرنامج مقفول
 function syncSummary() {
@@ -593,11 +594,11 @@ async function sysNotify(title, body, tag) {
 async function setToggle(key, el) {
   const v = el.checked;
   if (key === 'notify' && v) {
-    if (!('Notification' in window)) { el.checked = false; Sound.play('error'); ask('الموبايل ده مش بيدعم الإشعارات.', { ok: 'تمام', cancel: null }); return; }
+    if (!('Notification' in window)) { el.checked = false; Sound.play('error'); ask('هذا الهاتف لا يدعم الإشعارات.', { ok: 'حسناً', cancel: null }); return; }
     const perm = await Notification.requestPermission();
     if (perm !== 'granted') {
       el.checked = false; Sound.play('error');
-      ask('لازم توافق على الإشعارات عشان تشتغل.\nلو رفضتها قبل كده: افتح إعدادات Chrome ← إعدادات المواقع ← الإشعارات، وفعّلها للبرنامج.', { ok: 'تمام', cancel: null });
+      ask('يجب السماح بالإشعارات حتى تعمل.\nإذا رفضتها سابقاً: افتح إعدادات Chrome ← إعدادات المواقع ← الإشعارات، وفعّلها للبرنامج.', { ok: 'حسناً', cancel: null });
       return;
     }
     registerPeriodic();
@@ -605,16 +606,16 @@ async function setToggle(key, el) {
   db.settings[key] = v; save();
   if (v && key === 'sound') Sound.play('success');
   if (v && key === 'vibrate') buzz([30, 60, 30]);
-  toast(v ? 'اتفعّل' : 'اتقفل');
+  toast(v ? 'تم التفعيل' : 'تم الإيقاف');
 }
 async function testNotif() {
   if (!('Notification' in window) || Notification.permission !== 'granted' || !db.settings.notify) {
-    Sound.play('error'); ask('فعّل "إشعارات الموبايل" الأول من الزرار اللي فوق.', { ok: 'تمام', cancel: null }); return;
+    Sound.play('error'); ask('فعّل "إشعارات الهاتف" أولاً من الزر أعلاه.', { ok: 'حسناً', cancel: null }); return;
   }
-  const txt = alertText(alertLists()) || 'كله تمام، مفيش متأخرين 👌';
+  const txt = alertText(alertLists()) || 'كل شيء على ما يرام، لا يوجد متأخرون 👌';
   const ok = await sysNotify(db.settings.gymName, txt, 'test');
   Sound.play('notify');
-  if (!ok) ask('مقدرتش أبعت الإشعار. جرّب تفتح البرنامج من الأيقونة اللي على الشاشة الرئيسية.', { ok: 'تمام', cancel: null });
+  if (!ok) ask('تعذّر إرسال الإشعار. جرّب فتح البرنامج من أيقونته على الشاشة الرئيسية.', { ok: 'حسناً', cancel: null });
 }
 
 /* ================= رسالة الترحيب والسعر ================= */
@@ -626,32 +627,32 @@ function priceCard(lic) {
   if (!lic.price) return '';
   return `<div class="pricecard"><small>سعر التفعيل الكامل</small>
     <div class="amt">${num(lic.price)} <span>جنيه</span></div>
-    <span class="tag">مرة واحدة · من غير اشتراك شهري</span>
+    <span class="tag">دفعة واحدة · دون اشتراك شهري</span>
     ${/^https:\/\//.test(lic.instapay || '') ? `<a class="btn ipay full" href="${esc(lic.instapay)}" target="_blank" rel="noopener">${ic('money')} ادفع عن طريق InstaPay</a>
-    <div class="ipnote">بعد التحويل ابعت صورة التحويل على واتساب، والبرنامج هيتفعّل على طول</div>` : ''}</div>`;
+    <div class="ipnote">بعد التحويل، أرسل صورة الإيصال عبر واتساب وسيُفعَّل البرنامج فوراً</div>` : ''}</div>`;
 }
 function openWelcome() {
   const lic = licRead();
   const left = lic.until ? Math.max(0, diffDays(lic.until, todayStr())) : null;
-  const wa = waDev(`أهلاً، عايز أفعّل برنامج ${db.settings.gymName} 👋`);
+  const wa = waDev(`مرحباً، أودّ تفعيل برنامج ${db.settings.gymName} 👋`);
   const f = (icon, color, t) => `<div><span class="ic ${color}">${ic(icon)}</span>${t}</div>`;
   openModal(`<div class="welcome-top">
       <div class="logo">${ic('dumbbell')}</div>
-      <h3>أهلاً بيك في ${esc(db.settings.gymName)} 👋</h3>
+      <h3>مرحباً بك في ${esc(db.settings.gymName)} 👋</h3>
       <div class="lead">نظام إدارة اللاعبين والاشتراكات والدخل</div>
-      ${lic.status !== 'paid' && left !== null ? `<div class="days">${ic('clock', 'xs')} لديك فترة تجريبية ${left} يوم مجاناً</div>` : ''}
+      ${lic.status !== 'paid' && left !== null ? `<div class="days">${ic('clock', 'xs')} لديك فترة تجريبية مجانية مدتها ${daysWord(left)}</div>` : ''}
     </div>
     <div class="feat">
       ${f('users', 'teal', 'إدارة اللاعبين')}
       ${f('bell', 'amber', 'تنبيه بالمتأخرين')}
-      ${f('chat', 'green', 'تذكير بالواتساب')}
-      ${f('money', 'lime', 'دخل كل شهر')}
+      ${f('wa', 'green', 'تذكير عبر واتساب')}
+      ${f('money', 'lime', 'الدخل الشهري')}
       ${f('shield', 'teal', 'نسخ احتياطي')}
-      ${f('clock', 'red', 'بيشتغل من غير نت')}
+      ${f('clock', 'red', 'يعمل دون إنترنت')}
     </div>
     ${lic.status !== 'paid' ? priceCard(lic) : ''}
-    <button class="btn primary full" style="margin-top:16px" onclick="closeWelcome()">${ic('check')} ${lic.status === 'paid' ? 'يلا نبدأ' : 'ابدأ الفترة التجريبية'}</button>
-    ${lic.status !== 'paid' && wa ? `<a class="btn wa full" style="margin-top:8px" href="${wa}" target="_blank">${ic('wa')} ابعت صورة التحويل على واتساب</a>` : ''}`);
+    <button class="btn primary full" style="margin-top:16px" onclick="closeWelcome()">${ic('check')} ${lic.status === 'paid' ? 'لنبدأ' : 'ابدأ الفترة التجريبية'}</button>
+    ${lic.status !== 'paid' && wa ? `<a class="btn wa full" style="margin-top:8px" href="${wa}" target="_blank">${ic('wa')} أرسل صورة التحويل عبر واتساب</a>` : ''}`);
   Sound.play('whoosh');
 }
 function closeWelcome() {
@@ -671,11 +672,11 @@ function waPhone(phone) {
 function sendWa(id) {
   const p = player(id); if (!p) return;
   const ph = waPhone(p.phone);
-  if (!ph) { ask('مفيش رقم موبايل للاعب ده.\nضيفه من "تعديل" الأول.', { ok: 'تمام', cancel: null }); return; }
+  if (!ph) { ask('لا يوجد رقم هاتف لهذا اللاعب.\nأضفه أولاً من "تعديل".', { ok: 'حسناً', cancel: null }); return; }
   const st = status(p);
   const tpl = st.k === 'late' ? db.settings.waLate : db.settings.waSoon;
   const msg = tpl.replace(/{الاسم}/g, p.name).replace(/{الجيم}/g, db.settings.gymName)
-    .replace(/{التاريخ}/g, showDate(p.end)).replace(/{المبلغ}/g, p.price).replace(/{الأيام}/g, st.days);
+    .replace(/{التاريخ}/g, showDate(p.end)).replace(/{المبلغ}/g, p.price).replace(/{الأيام}/g, daysWord(st.days));
   p.lastReminded = todayStr(); save(); Sound.play('whoosh');
   window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(msg), '_blank');
   setTimeout(render, 300);
@@ -702,7 +703,7 @@ function playerRow(p) {
     <div class="info">
       <div class="nm">${esc(p.name)}</div>
       <div class="meta">${ic('cal', 'xs')} ${showDate(p.end)} <span>·</span> ${money(p.price)}</div>
-      ${p.lastReminded && st.k !== 'ok' ? `<div class="meta" style="color:var(--teal)">${ic('check', 'xs')} اتبعتله تذكير ${showDate(p.lastReminded)}</div>` : ''}
+      ${p.lastReminded && st.k !== 'ok' ? `<div class="meta" style="color:var(--teal)">${ic('check', 'xs')} أُرسل له تذكير ${showDate(p.lastReminded)}</div>` : ''}
       <div class="bar2"><i style="width:${pct}%;background:${color}"></i></div>
     </div>
     <div class="side">
@@ -730,28 +731,28 @@ function renderHome() {
   let trend = '';
   if (prev > 0) {
     const ch = Math.round((inc - prev) / prev * 100);
-    trend = `<span class="trend ${ch >= 0 ? 'up' : 'down'}">${ic(ch >= 0 ? 'arrowUp' : 'arrowDown', 'xs')}${Math.abs(ch)}% عن الشهر اللي فات</span>`;
+    trend = `<span class="trend ${ch >= 0 ? 'up' : 'down'}">${ic(ch >= 0 ? 'arrowUp' : 'arrowDown', 'xs')}${Math.abs(ch)}% عن الشهر الماضي</span>`;
   }
   const h = new Date().getHours();
   $('#app').innerHTML = `<div class="view">
     <div class="hello"><span>${h < 12 ? 'صباح الخير' : 'مساء الخير'} 👋</span>${esc(todayLong())}</div>
-    ${needBackup ? `<div class="banner">${ic('alert')}<div class="t">${lb ? 'آخر نسخة احتياطية من ' + diffDays(t, lb) + ' يوم' : 'لسه معملتش نسخة احتياطية'}</div><button onclick="exportData(true)">احفظ على درايف</button></div>` : ''}
+    ${needBackup ? `<div class="banner">${ic('alert')}<div class="t">${lb ? 'آخر نسخة احتياطية منذ ' + daysWord(diffDays(t, lb)) : 'لم تُنشئ نسخة احتياطية بعد'}</div><button onclick="exportData(true)">احفظ على Drive</button></div>` : ''}
     <div class="hero">
       <div class="lbl"><span>دخل شهر ${MONTHS[+ym.slice(5) - 1]}</span>${trend}</div>
       <div class="amt">${num(inc)} <small>جنيه</small></div>
       <div class="prog"><i style="width:${pct}%"></i></div>
-      <div class="sub"><span>اتحصّل ${pct}% من المتوقع</span><span>المتوقع ${money(expected)}</span></div>
+      <div class="sub"><span>تم تحصيل ${pct}% من المتوقع</span><span>المتوقع ${money(expected)}</span></div>
     </div>
     <div class="tiles">
       <div class="tile"><div class="ic teal">${ic('users')}</div><b>${ps.length}</b><small>لاعب</small></div>
       <div class="tile"><div class="ic green">${ic('check')}</div><b>${active}</b><small>اشتراك ساري</small></div>
       <div class="tile"><div class="ic red">${ic('clock')}</div><b>${late.length}</b><small>متأخر</small></div>
     </div>
-    ${!ps.length ? `<div class="card welcome" style="margin-top:16px"><div class="ic lime">${ic('dumbbell')}</div><b>أهلاً بيك 👋</b><div class="muted">ابدأ بإضافة أول لاعب، والبرنامج هيتابع الاشتراكات والدخل لوحده.</div><button class="btn primary" style="margin-top:16px" onclick="openPlayerForm()">${ic('plus')} إضافة أول لاعب</button></div>` : `
-    <div class="sec"><h2>${H('alert', 'red', 'متأخرين عن الدفع')} <span class="count red">${late.length}</span></h2>${late.length ? `<span class="hint">مستحق ${money(lateMoney)}</span>` : ''}</div>
-    ${late.length ? `<div class="list">${late.map(playerRow).join('')}</div>` : emptyBox('check', 'green', 'مفيش حد متأخر، كله دافع 👌')}
-    <div class="sec"><h2>${H('hourglass', 'amber', 'هيخلص قريب')} <span class="count amber">${soon.length}</span></h2><span class="hint">خلال ${db.settings.soonDays} أيام</span></div>
-    ${soon.length ? `<div class="list">${soon.map(playerRow).join('')}</div>` : emptyBox('clock', 'amber', 'مفيش اشتراكات هتخلص قريب')}`}
+    ${!ps.length ? `<div class="card welcome" style="margin-top:16px"><div class="ic lime">${ic('dumbbell')}</div><b>مرحباً بك 👋</b><div class="muted">ابدأ بإضافة أول لاعب، وسيتابع البرنامج الاشتراكات والدخل تلقائياً.</div><button class="btn primary" style="margin-top:16px" onclick="openPlayerForm()">${ic('plus')} إضافة أول لاعب</button></div>` : `
+    <div class="sec"><h2>${H('alert', 'red', 'المتأخرون عن الدفع')} <span class="count red">${late.length}</span></h2>${late.length ? `<span class="hint">المستحق ${money(lateMoney)}</span>` : ''}</div>
+    ${late.length ? `<div class="list">${late.map(playerRow).join('')}</div>` : emptyBox('check', 'green', 'لا يوجد متأخرون، الجميع سدّدوا 👌')}
+    <div class="sec"><h2>${H('hourglass', 'amber', 'ينتهي قريباً')} <span class="count amber">${soon.length}</span></h2><span class="hint">خلال ${db.settings.soonDays} أيام</span></div>
+    ${soon.length ? `<div class="list">${soon.map(playerRow).join('')}</div>` : emptyBox('clock', 'amber', 'لا توجد اشتراكات تنتهي قريباً')}`}
   </div>`;
 }
 
@@ -762,8 +763,8 @@ function renderPlayers() {
   $('#app').innerHTML = `<div class="view">
     <div class="sec" style="margin-top:0"><h2>${H('users', 'teal', 'اللاعبين')} <span class="count">${counts.all}</span></h2>
       <button class="btn primary sm" onclick="openPlayerForm()">${ic('plus')} لاعب جديد</button></div>
-    <div class="search">${ic('search')}<input id="search" placeholder="ابحث بالاسم أو رقم الموبايل..." value="${esc(ui.q)}" oninput="ui.q=this.value;renderPlayerList()"></div>
-    <div class="seg">${chip('all', 'الكل')}${chip('ok', 'ساري')}${chip('soon', 'قرب يخلص')}${chip('late', 'متأخر')}</div>
+    <div class="search">${ic('search')}<input id="search" placeholder="ابحث بالاسم أو رقم الهاتف..." value="${esc(ui.q)}" oninput="ui.q=this.value;renderPlayerList()"></div>
+    <div class="seg">${chip('all', 'الكل')}${chip('ok', 'ساري')}${chip('soon', 'ينتهي قريباً')}${chip('late', 'متأخر')}</div>
     <div id="plist"></div></div>`;
   renderPlayerList();
 }
@@ -772,7 +773,7 @@ function renderPlayerList() {
   const list = db.players.filter(p => (ui.filter === 'all' || status(p).k === ui.filter) &&
     (!q || p.name.toLowerCase().includes(q) || String(p.phone || '').includes(q)));
   $('#plist').innerHTML = list.length ? `<div class="list">${sortPlayers(list).map(playerRow).join('')}</div>`
-    : emptyBox(db.players.length ? 'search' : 'users', 'teal', db.players.length ? 'مفيش نتايج' : 'لسه مفيش لاعبين. دوس + عشان تضيف أول لاعب');
+    : emptyBox(db.players.length ? 'search' : 'users', 'teal', db.players.length ? 'لا توجد نتائج' : 'لا يوجد لاعبون بعد. اضغط + لإضافة أول لاعب');
 }
 
 function shiftMonth(n) { ui.month = addMonths(ui.month + '-01', n).slice(0, 7); render(); }
@@ -788,9 +789,9 @@ function renderMoney() {
   const isCur = ym === todayStr().slice(0, 7);
   $('#app').innerHTML = `<div class="view">
     <div class="card monthpick">
-      <button class="iconbtn" onclick="shiftMonth(-1)" aria-label="الشهر اللي فات">${ic('chevR')}</button>
+      <button class="iconbtn" onclick="shiftMonth(-1)" aria-label="الشهر السابق">${ic('chevR')}</button>
       <div><small>${isCur ? 'الشهر الحالي' : 'الشهر'}</small><b>${monthName(ym)}</b></div>
-      <button class="iconbtn" onclick="shiftMonth(1)" aria-label="الشهر الجاي">${ic('chevL')}</button>
+      <button class="iconbtn" onclick="shiftMonth(1)" aria-label="الشهر التالي">${ic('chevL')}</button>
     </div>
     <div class="hero" style="margin-top:12px">
       <div class="lbl"><span>إجمالي الدخل</span>${trend}</div>
@@ -798,7 +799,7 @@ function renderMoney() {
       <div class="sub"><span>${pays.length} دفعة</span><span>${pays.length ? 'متوسط الدفعة ' + money(Math.round(total / pays.length)) : ''}</span></div>
     </div>
     <div class="card" style="margin-top:12px">
-      <div class="sec" style="margin:0 0 6px"><h2 style="font-size:14px">${H('arrowUp', 'teal', 'آخر 6 شهور')}</h2><span class="hint">دوس على أي شهر</span></div>
+      <div class="sec" style="margin:0 0 6px"><h2 style="font-size:14px">${H('arrowUp', 'teal', 'آخر 6 أشهر')}</h2><span class="hint">اضغط على أي شهر</span></div>
       <div class="chart">${months.map((m, i) => `<div class="col ${m === ym ? 'cur' : ''}" onclick="ui.month='${m}';render()"><em>${vals[i] ? num(vals[i]) : ''}</em><i style="height:${Math.round(vals[i] / max * 78)}%"></i><span>${MONTHS[+m.slice(5) - 1]}</span></div>`).join('')}</div>
     </div>
     <div class="sec"><h2>${H('receipt', 'lime', 'الدفعات')} <span class="count">${pays.length}</span></h2></div>
@@ -807,7 +808,7 @@ function renderMoney() {
         <div class="info"><div class="nm">${esc(x.playerName)}</div><div class="meta">${showDate(x.date)} · ${x.months} شهر${x.note ? ' · ' + esc(x.note) : ''}</div></div>
         <span class="amt">${money(x.amount)}</span>
         <button class="iconbtn del" onclick="delPayment('${x.id}')" aria-label="حذف">${ic('trash')}</button>
-      </div>`).join('')}</div>` : emptyBox('money', 'lime', 'مفيش دفعات في الشهر ده')}
+      </div>`).join('')}</div>` : emptyBox('money', 'lime', 'لا توجد دفعات في هذا الشهر')}
   </div>`;
 }
 
@@ -816,36 +817,36 @@ function renderSettings() {
   const swRow = (key, icon, color, title, sub, on) => `<label class="setrow"><div class="ic ${color}">${ic(icon)}</div><div class="t"><b>${title}</b><small>${sub}</small></div><input type="checkbox" class="swi" ${on ? 'checked' : ''} onchange="setToggle('${key}',this)"><span class="sw"></span></label>`;
   const row = (icon, color, title, sub, act) => `<button class="setrow" onclick="${act}"><div class="ic ${color}">${ic(icon)}</div><div class="t"><b>${title}</b><small>${sub}</small></div>${ic('chevL')}</button>`;
   $('#app').innerHTML = `<div class="view">
-    <div class="sec" style="margin-top:0"><h2>${H('shield', 'teal', 'النسخ الاحتياطي')}</h2><span class="hint">آخر نسخة: ${s.lastBackup ? showDate(s.lastBackup) : 'لسه'}</span></div>
+    <div class="sec" style="margin-top:0"><h2>${H('shield', 'teal', 'النسخ الاحتياطي')}</h2><span class="hint">آخر نسخة: ${s.lastBackup ? showDate(s.lastBackup) : 'لا توجد'}</span></div>
     <div class="list">
-      ${row('cloud', 'lime', 'حفظ على Google Drive', 'دوس واختار "Drive" من القائمة اللي هتظهر', 'exportData(true)')}
-      ${row('wa', 'green', 'ابعت النسخة على واتساب', 'ابعتها لنفسك عشان تبقى معاك', 'exportData(true)')}
-      ${row('down', 'teal', 'تحميل النسخة على الموبايل', 'تتحفظ في التنزيلات', 'exportData(false)')}
-      ${row('clock', 'teal', 'النسخ التلقائية اليومية', `البرنامج بيحفظ لوحده كل يوم · ${snapList().length} نسخة`, 'openSnaps()')}
-      ${row('up', 'amber', 'استرجاع من ملف', 'لو غيرت الموبايل: اختار الملف من Drive', "$('#importFile').click()")}
+      ${row('cloud', 'lime', 'حفظ على Google Drive', 'اضغط ثم اختر "Drive" من القائمة التي ستظهر', 'exportData(true)')}
+      ${row('wa', 'green', 'إرسال النسخة عبر واتساب', 'أرسلها لنفسك لتبقى محفوظة لديك', 'exportData(true)')}
+      ${row('down', 'teal', 'تنزيل النسخة على الهاتف', 'تُحفظ في مجلد التنزيلات', 'exportData(false)')}
+      ${row('clock', 'teal', 'النسخ التلقائية اليومية', `يحفظ البرنامج نسخة تلقائياً كل يوم · ${snapList().length} نسخة`, 'openSnaps()')}
+      ${row('up', 'amber', 'استرجاع من ملف', 'عند تغيير الهاتف: اختر الملف من Drive', "$('#importFile').click()")}
     </div>
-    <div class="note">${ic('info')}<span>البيانات متخزنة على الموبايل ده. احفظ نسخة على Google Drive كل أسبوع، ولو الموبايل ضاع أو اتغيّر، نزّل البرنامج على الجديد ودوس "استرجاع من نسخة" واختار الملف من Drive.</span></div>
+    <div class="note">${ic('info')}<span>البيانات محفوظة على هذا الهاتف. احفظ نسخة على Google Drive كل أسبوع، وإذا فُقد الهاتف أو تغيّر، ثبّت البرنامج على الهاتف الجديد واضغط "استرجاع من ملف" ثم اختر الملف من Drive.</span></div>
 
     <div class="sec"><h2>${H('bell', 'amber', 'الأصوات والإشعارات')}</h2></div>
     <div class="list">
-      ${swRow('sound', 'volume', 'lime', 'المؤثرات الصوتية', 'صوت مع كل ضغطة ونغمة للدفع والتنبيهات', s.sound !== false)}
+      ${swRow('sound', 'volume', 'lime', 'المؤثرات الصوتية', 'صوت مع كل ضغطة ونغمات للدفع والتنبيهات', s.sound !== false)}
       ${swRow('vibrate', 'vibrate', 'teal', 'الاهتزاز', 'اهتزاز خفيف مع الضغط والإشعارات', s.vibrate !== false)}
-      ${swRow('notify', 'bell', 'amber', 'إشعارات الموبايل', 'تنبيه يومي بالمتأخرين على شاشة الموبايل', !!s.notify && 'Notification' in window && Notification.permission === 'granted')}
-      ${row('bell', 'red', 'تجربة الإشعار', 'شوف شكل الإشعار وصوته', 'testNotif()')}
+      ${swRow('notify', 'bell', 'amber', 'إشعارات الهاتف', 'تنبيه يومي بالمتأخرين على شاشة الهاتف', !!s.notify && 'Notification' in window && Notification.permission === 'granted')}
+      ${row('bell', 'red', 'تجربة الإشعار', 'اعرض شكل الإشعار وصوته', 'testNotif()')}
     </div>
 
     <div class="sec"><h2>${H('sliders', 'lime', 'الإعدادات')}</h2></div>
     <form class="card" onsubmit="saveSettings(event)">
-      <div class="sub-h" style="margin-top:0">بيانات الجيم</div>
-      <label>اسم الجيم</label><input name="gymName" value="${esc(s.gymName)}" required>
+      <div class="sub-h" style="margin-top:0">بيانات النادي</div>
+      <label>اسم النادي</label><input name="gymName" value="${esc(s.gymName)}" required>
       <div class="row2">
         <div><label>سعر الشهر</label><input name="defaultPrice" type="number" min="0" inputmode="numeric" value="${s.defaultPrice}"></div>
-        <div><label>نبهني قبلها بـ (أيام)</label><input name="soonDays" type="number" min="0" max="30" inputmode="numeric" value="${s.soonDays}"></div>
+        <div><label>التنبيه قبل الانتهاء بـ (أيام)</label><input name="soonDays" type="number" min="0" max="30" inputmode="numeric" value="${s.soonDays}"></div>
       </div>
-      <div class="sub-h">رسايل الواتساب</div>
+      <div class="sub-h">رسائل واتساب</div>
       <label>للمتأخر</label><textarea name="waLate" rows="4">${esc(s.waLate)}</textarea>
-      <label>لقرب الانتهاء</label><textarea name="waSoon" rows="4">${esc(s.waSoon)}</textarea>
-      <div class="muted" style="font-size:12px;margin-top:8px">الكلمات دي بتتغير لوحدها: {الاسم} {الجيم} {التاريخ} {المبلغ} {الأيام}</div>
+      <label>لاقتراب الانتهاء</label><textarea name="waSoon" rows="4">${esc(s.waSoon)}</textarea>
+      <div class="muted" style="font-size:12px;margin-top:8px">تُستبدل هذه الكلمات تلقائياً: {الاسم} {الجيم} {التاريخ} {المبلغ} {الأيام}</div>
       <button class="btn primary full" style="margin-top:16px">${ic('check')} حفظ الإعدادات</button>
     </form>
 
@@ -867,16 +868,16 @@ function openPlayerForm(id) {
   <form onsubmit="savePlayer(event,'${p ? p.id : ''}')" oninput="pfCalc(this,event)">
     <label>الاسم *</label><input name="name" required value="${esc(p ? p.name : '')}" autocomplete="off" placeholder="اسم اللاعب">
     <div class="row2">
-      <div><label>رقم الموبايل</label><input name="phone" type="tel" inputmode="tel" class="ltr" style="text-align:right" placeholder="01xxxxxxxxx" value="${esc(p ? p.phone : '')}"></div>
+      <div><label>رقم الهاتف</label><input name="phone" type="tel" inputmode="tel" class="ltr" style="text-align:right" placeholder="01xxxxxxxxx" value="${esc(p ? p.phone : '')}"></div>
       <div><label>سعر الشهر</label><input name="price" type="number" min="0" inputmode="numeric" value="${p ? p.price : s.defaultPrice}"></div>
     </div>
     ${p ? `
       <label>تاريخ انتهاء الاشتراك (لتصحيحه يدوياً)</label><input name="end" type="date" value="${p.end}" required>
     ` : `
       <label>تاريخ بداية الاشتراك</label><input name="start" type="date" value="${t}" required>
-      <label class="toggle"><span>دفع الاشتراك دلوقتي</span><input type="checkbox" name="paid" class="swi" checked><span class="sw"></span></label>
+      <label class="toggle"><span>دفع الاشتراك الآن</span><input type="checkbox" name="paid" class="swi" checked><span class="sw"></span></label>
       <div id="paidBox" class="row2">
-        <div><label>عدد الشهور</label><input name="months" type="number" min="1" max="24" value="1" inputmode="numeric"></div>
+        <div><label>عدد الأشهر</label><input name="months" type="number" min="1" max="24" value="1" inputmode="numeric"></div>
         <div><label>المبلغ المدفوع</label><input name="amount" type="number" min="0" inputmode="numeric" value="${s.defaultPrice}"></div>
       </div>
       <div class="note" id="pfPrev"></div>
@@ -894,8 +895,8 @@ function pfCalc(f, e) {
   $('#paidBox').style.display = paid ? '' : 'none';
   const start = f.start.value || todayStr();
   $('#pfPrev').innerHTML = paid
-    ? `${ic('info')}<span>الاشتراك هيخلص يوم <b>${showDate(addMonths(start, Number(f.months.value) || 1))}</b> وهيتسجل <b>${money(f.amount.value)}</b> في دخل ${monthName(start.slice(0, 7))}</span>`
-    : `${ic('info')}<span>هيتسجل اللاعب <b style="color:var(--red)">من غير دفع</b> وهيظهر في المتأخرين</span>`;
+    ? `${ic('info')}<span>سينتهي الاشتراك بتاريخ <b>${showDate(addMonths(start, Number(f.months.value) || 1))}</b> وسيُسجَّل مبلغ <b>${money(f.amount.value)}</b> في دخل ${monthName(start.slice(0, 7))}</span>`
+    : `${ic('info')}<span>سيُسجَّل اللاعب <b style="color:var(--red)">دون دفع</b> وسيظهر ضمن المتأخرين</span>`;
 }
 async function savePlayer(e, id) {
   e.preventDefault();
@@ -904,17 +905,17 @@ async function savePlayer(e, id) {
   if (id) {
     const p = player(id);
     Object.assign(p, { name, phone: f.phone.value.trim(), price: Number(f.price.value) || 0, end: f.end.value, notes: f.notes.value.trim() });
-    save(); closeModal(); render(); toast('اتحفظت التعديلات'); Sound.play('success');
+    save(); closeModal(); render(); toast('تم حفظ التعديلات'); Sound.play('success');
     return;
   }
-  if (db.players.some(p => p.name.trim() === name) && !(await ask(`فيه لاعب اسمه "${name}" بالفعل.\nتضيفه برضه؟`, { ok: 'أيوه ضيفه' }))) return;
+  if (db.players.some(p => p.name.trim() === name) && !(await ask(`يوجد لاعب باسم "${name}" بالفعل.\nهل تريد إضافته على أي حال؟`, { ok: 'نعم، أضفه' }))) return;
   const start = f.start.value || todayStr();
   const paid = f.paid.checked, months = Math.max(1, Number(f.months.value) || 1);
   const p = { id: uid(), name, phone: f.phone.value.trim(), price: Number(f.price.value) || 0, start,
     end: paid ? addMonths(start, months) : addDays(start, -1), notes: f.notes.value.trim(), created: todayStr() };
   db.players.push(p);
   if (paid) db.payments.push({ id: uid(), playerId: p.id, playerName: name, amount: Number(f.amount.value) || 0, date: start, months, note: 'اشتراك جديد' });
-  save(); closeModal(); render(); toast('اتضاف ' + name);
+  save(); closeModal(); render(); toast('تمت إضافة ' + name);
   if (paid) Sound.play('coin'); else Sound.play('success');
   buzz([15, 40, 15]);
 }
@@ -924,14 +925,14 @@ function openRenew(id) {
   openModal(`<div class="profile">${avatar(p.name)}<div class="info"><h3>تجديد الاشتراك</h3><div class="lead">${esc(p.name)} · <span class="pill ${st.k}">${st.label}</span></div></div></div>
   <form onsubmit="saveRenew(event,'${id}')" oninput="rnCalc(this,'${id}',event)">
     <label>المدة</label>
-    <div class="seg" id="rnSeg" style="margin:0">${[1, 2, 3, 6].map(m => `<button type="button" class="${m === 1 ? 'on' : ''}" onclick="rnPick(this,${m})">${m === 1 ? 'شهر' : m === 2 ? 'شهرين' : m + ' شهور'}</button>`).join('')}</div>
+    <div class="seg" id="rnSeg" style="margin:0">${[1, 2, 3, 6].map(m => `<button type="button" class="${m === 1 ? 'on' : ''}" onclick="rnPick(this,${m})">${m === 1 ? 'شهر' : m === 2 ? 'شهران' : m + ' أشهر'}</button>`).join('')}</div>
     <div class="row2">
-      <div><label>عدد الشهور</label><input name="months" type="number" min="1" max="24" value="1" inputmode="numeric"></div>
+      <div><label>عدد الأشهر</label><input name="months" type="number" min="1" max="24" value="1" inputmode="numeric"></div>
       <div><label>المبلغ المدفوع</label><input name="amount" type="number" min="0" inputmode="numeric" value="${p.price}"></div>
     </div>
     <label>تاريخ الدفع</label><input name="date" type="date" value="${todayStr()}" required>
     ${st.k === 'late' ? `<label>الاشتراك الجديد يبدأ من</label>
-      <select name="base"><option value="today">تاريخ الدفع (الأيام اللي فاتت مش محسوبة)</option><option value="end">تاريخ الانتهاء القديم ${showDate(p.end)}</option></select>` : ''}
+      <select name="base"><option value="today">تاريخ الدفع (لا تُحتسب الأيام الماضية)</option><option value="end">تاريخ الانتهاء القديم ${showDate(p.end)}</option></select>` : ''}
     <div class="note" id="rnPrev"></div>
     <div class="actions"><button class="btn primary">${ic('check')} تأكيد الدفع</button><button type="button" class="btn ghost" onclick="closeModal()">إلغاء</button></div>
   </form>`);
@@ -953,7 +954,7 @@ function rnCalc(f, id, e) {
   const p = player(id), m = Number(f.months.value) || 1;
   if (!(e && e.target && e.target.name === 'amount')) f.amount.value = p.price * m;
   document.querySelectorAll('#rnSeg button').forEach((b, i) => b.classList.toggle('on', [1, 2, 3, 6][i] === m));
-  $('#rnPrev').innerHTML = `${ic('cal')}<span>الاشتراك الجديد هيخلص يوم <b>${showDate(rnNewEnd(f, p))}</b></span>`;
+  $('#rnPrev').innerHTML = `${ic('cal')}<span>سينتهي الاشتراك الجديد بتاريخ <b>${showDate(rnNewEnd(f, p))}</b></span>`;
 }
 function saveRenew(e, id) {
   e.preventDefault();
@@ -963,7 +964,7 @@ function saveRenew(e, id) {
   const amount = Number(f.amount.value) || 0;
   db.payments.push({ id: uid(), playerId: id, playerName: p.name, amount, date: f.date.value || todayStr(), months, note: 'تجديد', prevEnd: p.end });
   p.end = newEnd; delete p.lastReminded;
-  save(); closeModal(); render(); toast(`اتسجل ${money(amount)} من ${p.name}`);
+  save(); closeModal(); render(); toast(`تم تسجيل ${money(amount)} من ${p.name}`);
   Sound.play('coin'); buzz([15, 40, 15]);
 }
 
@@ -975,13 +976,13 @@ function showPlayer(id) {
   const color = st.k === 'late' ? 'var(--red)' : st.k === 'soon' ? 'var(--amber)' : 'linear-gradient(90deg,var(--teal),var(--green))';
   openModal(`<div class="profile">${avatar(p.name, 'lg')}<div class="info"><h3>${esc(p.name)}</h3><span class="pill ${st.k}">${st.label}</span></div></div>
     <div class="kv">
-      <div><small>الموبايل</small><b class="ltr">${p.phone ? esc(p.phone) : '—'}</b></div>
+      <div><small>الهاتف</small><b class="ltr">${p.phone ? esc(p.phone) : '—'}</b></div>
       <div><small>سعر الشهر</small><b>${money(p.price)}</b></div>
       <div><small>مشترك من</small><b>${showDate(p.start)}</b></div>
-      <div><small>إجمالي اللي دفعه</small><b style="color:var(--accent)">${money(total)}</b></div>
+      <div><small>إجمالي ما دفعه</small><b style="color:var(--accent)">${money(total)}</b></div>
     </div>
     <div class="period">
-      <div class="r"><span>الاشتراك بيخلص</span><b style="color:var(--text)">${showDate(p.end)}</b></div>
+      <div class="r"><span>ينتهي الاشتراك في</span><b style="color:var(--text)">${showDate(p.end)}</b></div>
       <div class="bar2"><i style="width:${pct}%;background:${color}"></i></div>
     </div>
     ${p.notes ? `<div class="note">${ic('info')}<span>${esc(p.notes)}</span></div>` : ''}
@@ -991,31 +992,31 @@ function showPlayer(id) {
       <button class="btn" onclick="openPlayerForm('${id}')">${ic('edit')} تعديل</button>
     </div>
     <div class="sec"><h2>${H('receipt', 'lime', 'سجل الدفع')} <span class="count">${pays.length}</span></h2></div>
-    ${pays.length ? `<div class="list">${pays.map(x => `<div class="pay"><div class="ic lime" style="margin:0">${ic('money')}</div><div class="info"><div class="nm">${showDate(x.date)}</div><div class="meta">${x.months} شهر · ${esc(x.note || '')}</div></div><span class="amt">${money(x.amount)}</span></div>`).join('')}</div>` : emptyBox('money', 'lime', 'مفيش دفعات')}
+    ${pays.length ? `<div class="list">${pays.map(x => `<div class="pay"><div class="ic lime" style="margin:0">${ic('money')}</div><div class="info"><div class="nm">${showDate(x.date)}</div><div class="meta">${x.months} شهر · ${esc(x.note || '')}</div></div><span class="amt">${money(x.amount)}</span></div>`).join('')}</div>` : emptyBox('money', 'lime', 'لا توجد دفعات')}
     <button class="btn danger full" style="margin-top:18px" onclick="delPlayer('${id}')">${ic('trash')} حذف اللاعب</button>`);
 }
 
 /* ================= حذف ================= */
 async function delPlayer(id) {
   const p = player(id);
-  if (!(await ask(`حذف "${p.name}"؟\nالدفعات بتاعته هتفضل محسوبة في الدخل.`, { ok: 'احذف', danger: true }))) return;
+  if (!(await ask(`هل تريد حذف "${p.name}"؟\nستبقى دفعاته محسوبة في الدخل.`, { ok: 'احذف', danger: true }))) return;
   db.players = db.players.filter(x => x.id !== id);
-  save(); closeModal(); render(); toast('اتحذف اللاعب'); Sound.play('delete');
+  save(); closeModal(); render(); toast('تم حذف اللاعب'); Sound.play('delete');
 }
 async function delPayment(id) {
   const x = db.payments.find(y => y.id === id);
-  if (!(await ask(`حذف دفعة ${x.playerName} بمبلغ ${money(x.amount)}؟`, { ok: 'احذف', danger: true }))) return;
+  if (!(await ask(`هل تريد حذف دفعة ${x.playerName} بمبلغ ${money(x.amount)}؟`, { ok: 'احذف', danger: true }))) return;
   const p = player(x.playerId);
   const isLast = p && x.prevEnd && !db.payments.slice(db.payments.indexOf(x) + 1).some(y => y.playerId === p.id);
-  if (isLast && await ask(`ترجّع تاريخ انتهاء اشتراك ${p.name} لـ ${showDate(x.prevEnd)} زي ما كان قبل الدفعة دي؟`, { ok: 'أيوه رجّعه', cancel: 'لأ' })) p.end = x.prevEnd;
+  if (isLast && await ask(`هل تريد إعادة تاريخ انتهاء اشتراك ${p.name} إلى ${showDate(x.prevEnd)} كما كان قبل هذه الدفعة؟`, { ok: 'نعم، أعِده', cancel: 'لا' })) p.end = x.prevEnd;
   db.payments = db.payments.filter(y => y.id !== id);
-  save(); render(); toast('اتحذفت الدفعة'); Sound.play('delete');
+  save(); render(); toast('تم حذف الدفعة'); Sound.play('delete');
 }
 async function wipeAll() {
-  const v = await ask('هتمسح كل اللاعبين والدفعات نهائياً!\nللتأكيد اكتب كلمة: مسح', { ok: 'امسح كل حاجة', danger: true, input: 'مسح' });
+  const v = await ask('سيتم حذف جميع اللاعبين والدفعات نهائياً!\nللتأكيد اكتب كلمة: مسح', { ok: 'احذف كل شيء', danger: true, input: 'مسح' });
   if (v !== 'مسح') return;
   db = { settings: { ...db.settings, lastBackup: null }, players: [], payments: [] };
-  save(); render(); toast('اتمسحت كل البيانات'); Sound.play('delete');
+  save(); render(); toast('تم حذف جميع البيانات'); Sound.play('delete');
 }
 
 /* ================= الإعدادات والنسخ ================= */
@@ -1024,7 +1025,7 @@ function saveSettings(e) {
   const f = e.target;
   Object.assign(db.settings, { gymName: f.gymName.value.trim() || 'الجيم', defaultPrice: Number(f.defaultPrice.value) || 0,
     soonDays: Math.max(0, Number(f.soonDays.value) || 0), waLate: f.waLate.value, waSoon: f.waSoon.value });
-  save(); render(); toast('اتحفظت الإعدادات'); Sound.play('success');
+  save(); render(); toast('تم حفظ الإعدادات'); Sound.play('success');
 }
 async function exportData(share) {
   db.settings.lastBackup = todayStr(); save();
@@ -1032,14 +1033,14 @@ async function exportData(share) {
   const name = `gym-backup-${todayStr()}.json`;
   const file = new File([json], name, { type: 'application/json' });
   if (share && navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: 'نسخة احتياطية - ' + db.settings.gymName }); render(); toast('اتعملت النسخة'); return; }
+    try { await navigator.share({ files: [file], title: 'نسخة احتياطية - ' + db.settings.gymName }); render(); toast('تم إنشاء النسخة'); return; }
     catch (e) { if (e.name === 'AbortError') return; }
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(file); a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  render(); toast('اتحملت النسخة'); Sound.play('success');
+  render(); toast('تم تنزيل النسخة'); Sound.play('success');
 }
 $('#importFile').addEventListener('change', e => {
   const file = e.target.files[0]; e.target.value = '';
@@ -1049,10 +1050,10 @@ $('#importFile').addEventListener('change', e => {
     try {
       const d = JSON.parse(r.result);
       if (!Array.isArray(d.players) || !Array.isArray(d.payments)) throw 0;
-      if (!(await ask(`النسخة فيها ${d.players.length} لاعب و ${d.payments.length} دفعة.\nهتستبدل البيانات الحالية. متأكد؟`, { ok: 'استرجع' }))) return;
+      if (!(await ask(`تحتوي النسخة على ${d.players.length} لاعب و${d.payments.length} دفعة.\nستحل محل البيانات الحالية. هل أنت متأكد؟`, { ok: 'استعادة' }))) return;
       d.settings = Object.assign({}, DEFAULTS, d.settings || {});
-      db = d; save(); render(); toast('اترجعت البيانات');
-    } catch (err) { ask('الملف ده مش نسخة احتياطية صحيحة', { ok: 'تمام', cancel: null }); }
+      db = d; save(); render(); toast('تمت استعادة البيانات');
+    } catch (err) { ask('هذا الملف ليس نسخة احتياطية صالحة', { ok: 'حسناً', cancel: null }); }
   };
   r.readAsText(file);
 });
@@ -1079,7 +1080,7 @@ async function checkLicense(manual) {
     const d = await r.json();
     Object.assign(lic, { status: d.status, until: d.until || null, message: d.message || '', contact: d.contact || '', price: d.price || '', instapay: d.instapay || '', checked: todayStr() });
   } catch (e) {
-    if (manual) ask('مش قادر يتصل بالإنترنت.\nاتأكد إن النت شغال وحاول تاني.', { ok: 'تمام', cancel: null });
+    if (manual) ask('تعذّر الاتصال بالإنترنت.\nتأكد من اتصالك وأعد المحاولة.', { ok: 'حسناً', cancel: null });
   }
   licWrite(lic);
   applyLicense(lic);
@@ -1090,19 +1091,19 @@ function applyLicense(lic) {
   if (lic.status === 'paid') msg = '';
   else if (lic.status === 'locked') msg = lic.message || 'البرنامج متوقف مؤقتاً. تواصل مع المطوّر.';
   else if (lic.until && t > lic.until) msg = lic.message || 'انتهت الفترة التجريبية. تواصل مع المطوّر لتفعيل البرنامج.';
-  else if (diffDays(t, lic.checked || lic.firstSeen || t) > MAX_OFFLINE_DAYS) msg = 'البرنامج محتاج يتصل بالإنترنت مرة عشان يتحقق من التفعيل. شغّل النت ودوس "حاول تاني".';
+  else if (diffDays(t, lic.checked || lic.firstSeen || t) > MAX_OFFLINE_DAYS) msg = 'يحتاج البرنامج إلى الاتصال بالإنترنت للتحقق من التفعيل. شغّل الإنترنت واضغط "أعد المحاولة".';
   const wasLocked = !$('#lock').hidden;
   $('#lock').hidden = !msg;
   if (msg && !wasLocked) Sound.play('error');
   $('#lockMsg').textContent = msg;
   $('#lockPrice').innerHTML = msg ? priceCard(lic) : '';
-  const wa = waDev(`أهلاً، عايز أفعّل برنامج ${db.settings.gymName} 👋`);
+  const wa = waDev(`مرحباً، أودّ تفعيل برنامج ${db.settings.gymName} 👋`);
   $('#lockWa').hidden = !wa; if (wa) $('#lockWa').href = wa;
   const bar = $('#trialBar');
   if (!msg && lic.until && lic.status !== 'paid') {
     const left = diffDays(lic.until, t);
     bar.hidden = false;
-    bar.textContent = (left === 0 ? 'نسخة تجريبية · آخر يوم النهاردة' : `نسخة تجريبية · باقي ${left} يوم`) + ' · اعرف السعر';
+    bar.textContent = (left === 0 ? 'نسخة تجريبية · اليوم هو الأخير' : `نسخة تجريبية · يتبقى ${daysWord(left)}`) + ' · اعرف السعر';
   } else bar.hidden = true;
 }
 applyLicense(licRead());

@@ -1,6 +1,6 @@
 // يخلي البرنامج يفتح من غير نت، ويبعت إشعار يومي بالمتأخرين.
 // license.json مش بيتخزن أبداً عشان القفل يشتغل.
-const CACHE = 'gym-v3';
+const CACHE = 'gym-v4';
 const DATA = 'gym-data'; // ملخص بيانات اللاعبين للإشعارات (البرنامج بيحدّثه)
 const FILES = ['./', 'index.html', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png', 'badge-96.png'];
 
@@ -57,10 +57,10 @@ async function dailyCheck() {
   if (!late && !soon) return;
   await c.put(u('./__lastNotified'), new Response(t));
   const parts = [];
-  if (late) parts.push((late === 1 ? 'لاعب واحد متأخر' : late === 2 ? 'لاعبين متأخرين' : late <= 10 ? `${late} لاعبين متأخرين` : `${late} لاعب متأخر`) + ' عن الدفع');
-  if (soon) parts.push(soon === 1 ? 'اشتراك واحد هيخلص قريب' : soon === 2 ? 'اشتراكين هيخلصوا قريب' : soon <= 10 ? `${soon} اشتراكات هتخلص قريب` : `${soon} اشتراك هيخلص قريب`);
+  if (late) parts.push((late === 1 ? 'لاعب واحد متأخر' : late === 2 ? 'لاعبان متأخران' : late <= 10 ? `${late} لاعبين متأخرين` : `${late} لاعباً متأخراً`) + ' عن الدفع');
+  if (soon) parts.push(soon === 1 ? 'اشتراك واحد ينتهي قريباً' : soon === 2 ? 'اشتراكان ينتهيان قريباً' : soon <= 10 ? `${soon} اشتراكات تنتهي قريباً` : `${soon} اشتراكاً ينتهي قريباً`);
   await self.registration.showNotification(s.gymName, {
-    body: 'عندك ' + parts.join(' و') + '. افتح البرنامج وابعتلهم تذكير 💪',
+    body: 'لديك ' + parts.join(' و') + '. افتح البرنامج وأرسل لهم تذكيراً 💪',
     icon: 'icon-192.png', badge: 'badge-96.png', dir: 'rtl', lang: 'ar',
     tag: 'daily', renotify: true, vibrate: [200, 100, 200]
   });
