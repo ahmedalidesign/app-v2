@@ -259,9 +259,9 @@ nav.tabs .fab::before{display:none}
 .wc .ipnote{font-size:11px;margin-top:6px;line-height:1.5}
 .wc .acts{margin-top:12px;display:grid;gap:8px}
 .wc .acts .btn{padding:11px}
-.iplinks{margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:13px}
-.iplinks a{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;gap:4px}
-.iplinks span{color:var(--faint)}
+.iplinks{margin-top:10px;display:flex;align-items:center;justify-content:center}
+.iplinks a{color:var(--accent);font-weight:800;font-size:15px;text-decoration:underline;text-underline-offset:4px;display:inline-flex;align-items:center;gap:6px}
+.iplinks a svg{width:18px;height:18px}
 @media (max-height:690px){
   .wc .welcome-top .logo{width:40px;height:40px;border-radius:13px}
   .wc .welcome-top .logo svg{width:24px;height:24px}
@@ -699,10 +699,10 @@ function priceCard(lic, forceButton) {
   const asLink = !forceButton && trialDay(lic) < 3;
   let pay = '';
   if (hasPay && asLink) {
-    pay = `<div class="iplinks"><a href="${esc(lic.instapay)}" target="_blank" rel="noopener">${ic('money', 'xs')} ادفع الآن عبر InstaPay</a>${wa ? `<span>·</span><a href="${wa}" target="_blank">أرسل الإيصال</a>` : ''}</div>`;
+    pay = `<div class="iplinks"><a href="${esc(lic.instapay)}" target="_blank" rel="noopener">${ic('money')} ادفع الآن عبر InstaPay</a></div>`;
   } else if (hasPay) {
-    pay = `<a class="btn ipay full" href="${esc(lic.instapay)}" target="_blank" rel="noopener">${ic('money')} ادفع عن طريق InstaPay</a>
-    <div class="ipnote">بعد التحويل، أرسل صورة الإيصال عبر واتساب وسيُفعَّل البرنامج فوراً</div>`;
+    pay = `<a class="btn ipay full" href="${esc(lic.instapay)}" target="_blank" rel="noopener">${ic('money')} ادفع الآن عبر InstaPay</a>
+    ${forceButton ? '<div class="ipnote">بعد التحويل، أرسل صورة الإيصال عبر واتساب وسيُفعَّل البرنامج فوراً</div>' : ''}`;
   }
   return `<div class="pricecard"><small>سعر التفعيل الكامل</small>
     <div class="amt">${num(lic.price)} <span>جنيه</span></div>
@@ -713,7 +713,7 @@ function openWelcome() {
   const lic = licRead(), paid = lic.status === 'paid';
   const left = lic.until ? Math.max(0, diffDays(lic.until, todayStr())) : null;
   const wa = waDev(`مرحباً، أودّ تفعيل برنامج ${db.settings.gymName} 👋`);
-  const showWa = !paid && wa && trialDay(lic) >= 3;
+  const showWa = false; // الرئيسية تركّز على الدفع عبر InstaPay فقط (إرسال الإيصال في شاشة القفل والدعم الفني)
   const f = (icon, color, t) => `<div><span class="ic ${color}">${ic(icon)}</span>${t}</div>`;
   openModal(`<div class="welcome-top">
       <div class="logo">${ic('dumbbell')}</div>
