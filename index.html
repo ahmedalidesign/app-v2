@@ -162,6 +162,17 @@ nav.tabs button.on::before{content:"";position:absolute;top:-7px;width:22px;heig
 nav.tabs .fab{flex:none;width:54px;height:54px;margin:0 4px;border-radius:18px;background:linear-gradient(135deg,var(--accent),#a6e01c);color:var(--accent-ink);display:grid;place-items:center;box-shadow:0 8px 24px rgba(198,244,50,.38);transform:translateY(-16px);padding:0}
 nav.tabs .fab svg{width:27px;height:27px;stroke-width:2.7}
 nav.tabs .fab::before{display:none}
+.qa{display:flex;align-items:center;gap:14px;width:100%;padding:16px;margin-top:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--text);font:inherit;text-align:right;cursor:pointer;transition:border-color .15s,background .15s}
+.qa:active{transform:scale(.99)}
+.qa.main{border-color:rgba(198,244,50,.45);background:rgba(198,244,50,.06);box-shadow:0 0 0 1px rgba(198,244,50,.12),0 8px 24px rgba(198,244,50,.08)}
+.qa .ic{margin:0;flex:none}
+.qa .t{flex:1;min-width:0}
+.qa b{display:block;font-size:16px}
+.qa small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.qa>svg{color:var(--muted);flex:none}
+.pk{max-height:52vh;overflow-y:auto;margin-top:12px}
+.pk .p{padding:10px 12px}
+.pk .p .nm{font-weight:700}
 .dot{position:absolute;top:0;left:calc(50% - 20px);min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--red);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;line-height:1}
 
 /* النوافذ */
@@ -313,7 +324,7 @@ nav.tabs .fab::before{display:none}
 <nav class="tabs"><div class="in">
   <button data-tab="home"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>الرئيسية<span class="dot" id="lateDot" hidden></span></button>
   <button data-tab="players"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.6c1.8.8 3 2.6 3.5 5.4"/></svg>اللاعبين</button>
-  <button class="fab" onclick="openPlayerForm()" aria-label="إضافة لاعب"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="fab" onclick="openQuickAdd()" aria-label="تسجيل دفعة أو لاعب جديد"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   <button data-tab="money"><svg class="i" viewBox="0 0 24 24"><path d="M3 20h18"/><rect x="5" y="11" width="3" height="6" rx="1"/><rect x="10.5" y="6" width="3" height="11" rx="1"/><rect x="16" y="9" width="3" height="8" rx="1"/></svg>الدخل</button>
   <button data-tab="settings"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>الإعدادات</button>
 </div></nav>
@@ -805,8 +816,9 @@ function lastSyncText() {
 /* ================= نظام التحديثات =================
    لإصدار تحديث: غيّر APP_VERSION وأضف ملاحظاته في CHANGELOG، وارفع index.html
    مع version.json بنفس رقم الإصدار والملاحظات. "force": true يجعل التحديث إجبارياً. */
-const APP_VERSION = '2.3';
+const APP_VERSION = '2.4';
 const CHANGELOG = {
+  '2.4': ['زر (+) يتيح تسجيل دفعة أو إضافة لاعب جديد', 'اختيار سريع للاعب عند تسجيل الدفعة، والمتأخرون أولاً'],
   '2.3': ['شاشة ترحيب أوضح تظهر كاملة دون تمرير', 'زر الدفع عبر InstaPay في الواجهة', 'تحسينات في الأداء والتصميم'],
   '2.2': ['ربط Google Drive وحفظ تلقائي لبياناتك', 'الإشعارات مفعّلة تلقائياً', 'مؤثرات صوتية أوضح', 'شاشة ترحيب أبسط'],
   '2.1': ['إيقاف اشتراك اللاعب المنقطع دون حذف بياناته', 'نظام تحديثات داخلي', 'زر الدعم الفني عبر واتساب']
@@ -1094,6 +1106,34 @@ function renderSettings() {
 function openModal(html) { const sh = $('#sheet'); sh.className = 'sheet'; sh.innerHTML = '<div class="grab"></div>' + html; sh.scrollTop = 0; $('#modal').classList.add('open'); }
 function closeModal() { if (forceModal) return; $('#modal').classList.remove('open'); }
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' && !forceModal) closeModal(); });
+
+/* زر + : تسجيل دفعة (الأكثر استخداماً) ثم لاعب جديد */
+function openQuickAdd() {
+  if (!db.players.length) return openPlayerForm();
+  const late = db.players.filter(p => status(p).k === 'late').length;
+  openModal(`<h3>ماذا تريد أن تسجّل؟</h3>
+  <button class="qa main" onclick="openPayPick()"><div class="ic lime">${ic('money')}</div><div class="t"><b>تسجيل دفعة</b><small>تجديد اشتراك لاعب مسجّل${late ? ` · ${late} متأخر` : ''}</small></div>${ic('chevL')}</button>
+  <button class="qa" onclick="openPlayerForm()"><div class="ic teal">${ic('user')}</div><div class="t"><b>لاعب جديد</b><small>إضافة لاعب وتسجيل اشتراكه</small></div>${ic('chevL')}</button>
+  <div class="actions"><button type="button" class="btn ghost" onclick="closeModal()">إلغاء</button></div>`);
+}
+const PK_ORDER = { late: 0, soon: 1, ok: 2, stopped: 3 };
+function openPayPick() {
+  openModal(`<h3>تسجيل دفعة</h3><div class="lead">اختر اللاعب الذي دفع</div>
+  <div class="search">${ic('search')}<input id="pkq" placeholder="ابحث بالاسم أو رقم الهاتف..." oninput="renderPayPick()" autocomplete="off"></div>
+  <div class="list pk" id="pklist"></div>
+  <div class="actions"><button type="button" class="btn ghost" onclick="openQuickAdd()">رجوع</button></div>`);
+  renderPayPick();
+}
+function renderPayPick() {
+  const q = ($('#pkq').value || '').trim().toLowerCase();
+  const list = db.players
+    .filter(p => !q || p.name.toLowerCase().includes(q) || (p.phone || '').includes(q))
+    .map(p => ({ p, st: status(p) }))
+    .sort((a, b) => PK_ORDER[a.st.k] - PK_ORDER[b.st.k] || a.p.end.localeCompare(b.p.end));
+  $('#pklist').innerHTML = list.length
+    ? list.map(({ p, st }) => `<div class="p ${st.k === 'stopped' ? 'stopped' : ''}" onclick="openRenew('${p.id}')">${avatar(p.name)}<div class="info"><div class="nm">${esc(p.name)}</div><div class="meta">${money(p.price)}</div></div><span class="pill ${st.k}">${st.label}</span></div>`).join('')
+    : `<div class="muted" style="padding:18px;text-align:center">لا توجد نتائج</div>`;
+}
 
 function openPlayerForm(id) {
   const p = id ? player(id) : null;
