@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0e17">
-<title>أكاديمية البهائي</title>
+<title>أكاديمية البهائي للكونغ فو</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -247,9 +247,9 @@ nav.tabs .fab::before{display:none}
 <body>
 
 <div id="splash">
-  <div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></div>
+  <div class="logo"><svg class="i" viewBox="0 0 24 24"><g transform="translate(-1 -0.7)" stroke-width="1.9"><path d="M10.03 9.94 12.28 14.06"/><path d="M12.28 14.06 16.41 12.09 20.72 10.41"/><path d="M12.28 14.06 11.53 17.72 10.69 20.91"/><path d="M10.59 10.88 13.59 10.88 15.09 9"/><path d="M10.59 10.88 7.78 12.56 5.25 11.44"/><circle cx="8.34" cy="6.47" r="1.97" fill="currentColor" stroke="none"/></g></svg></div>
   <b id="splashName">أكاديمية البهائي</b>
-  <small>نظام إدارة الاشتراكات</small>
+  <small>بطل العالم للكونغ فو</small>
 </div>
 
 <div id="lock" hidden>
@@ -266,8 +266,8 @@ nav.tabs .fab::before{display:none}
 </div>
 
 <header class="top">
-  <div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></div>
-  <div><h1 id="gymTitle">أكاديمية البهائي</h1><small>نظام إدارة الاشتراكات</small></div>
+  <div class="logo"><svg class="i" viewBox="0 0 24 24"><g transform="translate(-1 -0.7)" stroke-width="1.9"><path d="M10.03 9.94 12.28 14.06"/><path d="M12.28 14.06 16.41 12.09 20.72 10.41"/><path d="M12.28 14.06 11.53 17.72 10.69 20.91"/><path d="M10.59 10.88 13.59 10.88 15.09 9"/><path d="M10.59 10.88 7.78 12.56 5.25 11.44"/><circle cx="8.34" cy="6.47" r="1.97" fill="currentColor" stroke="none"/></g></svg></div>
+  <div><h1 id="gymTitle">أكاديمية البهائي</h1><small>للكونغ فو · بطل العالم</small></div>
   <button class="iconbtn bellbtn" id="bellBtn" onclick="openAlerts()" aria-label="التنبيهات"><svg class="i" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span class="bdot" id="bellDot" hidden></span></button>
 </header>
 <div id="trialBar" class="trial" hidden onclick="openWelcome()" style="cursor:pointer"></div>
@@ -363,7 +363,7 @@ const I = {
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.6c1.8.8 3 2.6 3.5 5.4"/>',
   money: '<rect x="2.5" y="6" width="19" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v.01M18 14.5v.01"/>',
-  dumbbell: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+  dumbbell: '<g transform="translate(-1 -0.7)" stroke-width="1.9"><path d="M10.03 9.94 12.28 14.06"/><path d="M12.28 14.06 16.41 12.09 20.72 10.41"/><path d="M12.28 14.06 11.53 17.72 10.69 20.91"/><path d="M10.59 10.88 13.59 10.88 15.09 9"/><path d="M10.59 10.88 7.78 12.56 5.25 11.44"/><circle cx="8.34" cy="6.47" r="1.97" fill="currentColor" stroke="none"/></g>',
   chevL: '<path d="m15 6-6 6 6 6"/>', chevR: '<path d="m9 6 6 6-6 6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/>',
@@ -644,7 +644,7 @@ function openWelcome() {
   openModal(`<div class="welcome-top">
       <div class="logo">${ic('dumbbell')}</div>
       <h3>مرحباً بك في ${esc(db.settings.gymName)} 👋</h3>
-      <div class="lead">نظام إدارة اللاعبين والاشتراكات والدخل</div>
+      <div class="lead">للكونغ فو · بطل العالم<br>نظام إدارة اللاعبين والاشتراكات والدخل</div>
       ${lic.status !== 'paid' && left !== null ? `<div class="days">${ic('clock', 'xs')} لديك فترة تجريبية مجانية مدتها ${daysWord(left)}</div>` : ''}
     </div>
     <div class="feat">
