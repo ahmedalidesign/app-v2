@@ -121,8 +121,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
 input[type=date],input[type=month]{color-scheme:dark}
 label{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted);margin:12px 2px 6px}
 label > svg.i{width:15px;height:15px;color:var(--teal)}
-.bellbtn{margin-right:auto;position:relative}
-.bdot{position:absolute;top:-5px;left:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:var(--red);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;line-height:1;border:2px solid var(--bg)}
+.bellbtn{margin-right:auto;position:relative;background:none!important;border:0!important;width:44px;height:44px;color:var(--text)}
+.bellbtn svg.i{width:28px;height:28px;stroke-width:1.8}
+.bdot{position:absolute;top:5px;left:5px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--red);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;line-height:1;border:2px solid var(--bg)}
 .bellbtn.ring svg{animation:ring 1s ease 2}
 @keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(3deg)}}
 .inotif{position:fixed;top:10px;left:12px;right:12px;max-width:520px;margin:0 auto;z-index:45;background:rgba(23,32,54,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 14px 40px rgba(0,0,0,.55);transform:translateY(-140%);transition:transform .5s cubic-bezier(.2,.9,.25,1.15);cursor:pointer}
@@ -267,7 +268,7 @@ nav.tabs .fab::before{display:none}
   <button class="iconbtn bellbtn" id="bellBtn" onclick="openAlerts()" aria-label="التنبيهات"><svg class="i" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span class="bdot" id="bellDot" hidden></span></button>
 </header>
 <div id="trialBar" class="trial" hidden onclick="openWelcome()" style="cursor:pointer"></div>
-<div class="inotif" id="inotif" onclick="hideInNotif();openAlerts()"></div>
+<div class="inotif" id="inotif" onclick="hideInNotif();inotifAction()"></div>
 
 <main id="app"></main>
 
@@ -501,10 +502,11 @@ function openAlerts() {
     ${a.soon.length ? `<div class="sec"><h2>${H('hourglass', 'amber', 'هيخلص قريب')} <span class="count amber">${a.soon.length}</span></h2></div><div class="list">${a.soon.map(playerRow).join('')}</div>` : ''}
     ${!n ? emptyBox('check', 'green', 'كله تمام 👌 مفيش حاجة محتاجة متابعة') : ''}`);
 }
-let inT;
-function showInNotif(title, body) {
+let inT, inotifAction = openAlerts;
+function showInNotif(title, body, action, icon) {
   const el = $('#inotif');
-  el.innerHTML = `<div class="ic amber">${ic('bell')}</div><div style="flex:1"><b>${esc(title)}</b><small>${esc(body)}</small></div>`;
+  inotifAction = action || openAlerts;
+  el.innerHTML = `<div class="ic ${icon ? 'teal' : 'amber'}">${ic(icon || 'bell')}</div><div style="flex:1"><b>${esc(title)}</b><small>${esc(body)}</small></div>`;
   el.classList.add('show');
   $('#bellBtn').classList.add('ring');
   Sound.play('notify'); buzz([40, 80, 40]);
@@ -515,9 +517,50 @@ function hideInNotif() { $('#inotif').classList.remove('show'); }
 function dailyAlert() {
   if (!$('#lock').hidden) return;
   const a = alertLists(), txt = alertText(a), t = todayStr();
-  if (!txt || db.settings.lastAlertDay === t) return;
-  db.settings.lastAlertDay = t; save(); markNotified(t);
-  showInNotif(txt, 'دوس هنا عشان تشوفهم وتبعتلهم تذكير على واتساب');
+  let shown = false;
+  if (txt && db.settings.lastAlertDay !== t) {
+    db.settings.lastAlertDay = t; save(); markNotified(t);
+    showInNotif(txt, 'دوس هنا عشان تشوفهم وتبعتلهم تذكير على واتساب');
+    shown = true;
+  }
+  if (a.backup && db.settings.lastNudge !== t) setTimeout(backupNudge, shown ? 7000 : 300);
+}
+
+/* ================= النسخ الاحتياطي التلقائي =================
+   1) كل يوم البرنامج بياخد نسخة لوحده على الموبايل (بيحتفظ بآخر 7 أيام)
+   2) كل أسبوع بيفكّره بإشعار يحفظ نسخة على Google Drive بضغطة واحدة */
+const SNAP_KEY = 'gymSnaps_v1';
+function snapList() { try { return JSON.parse(localStorage.getItem(SNAP_KEY)) || []; } catch (e) { return []; } }
+function autoSnapshot() {
+  if (!db.players.length && !db.payments.length) return;
+  const t = todayStr();
+  let s = snapList();
+  if (s[0] && s[0].d === t) return; // اتاخدت نسخة النهاردة خلاص
+  s.unshift({ d: t, n: db.players.length, p: db.payments.length, data: JSON.stringify(db) });
+  s = s.slice(0, 7);
+  try { localStorage.setItem(SNAP_KEY, JSON.stringify(s)); }
+  catch (e) { try { localStorage.setItem(SNAP_KEY, JSON.stringify(s.slice(0, 2))); } catch (e2) {} }
+}
+async function restoreSnap(i) {
+  const s = snapList()[i]; if (!s) return;
+  if (!(await ask(`ترجع البيانات زي ما كانت يوم ${showDate(s.d)}؟\n(${s.n} لاعب · ${s.p} دفعة)\nأي تعديل حصل بعد اليوم ده هيتلغي.`, { ok: 'استرجع', danger: true }))) return;
+  const d = JSON.parse(s.data);
+  d.settings = Object.assign({}, DEFAULTS, d.settings || {}, { welcomed: true });
+  db = d; save(); closeModal(); render(); toast('اترجعت البيانات'); Sound.play('success');
+}
+function openSnaps() {
+  const s = snapList();
+  openModal(`<div class="profile"><div class="ic teal" style="width:48px;height:48px;border-radius:16px;margin:0">${ic('clock')}</div>
+    <div class="info"><h3>النسخ التلقائية</h3><div class="lead">البرنامج بياخد نسخة لوحده كل يوم (آخر 7 أيام)</div></div></div>
+    ${s.length ? `<div class="list">${s.map((x, i) => `<div class="pay"><div class="ic teal" style="margin:0">${ic('shield')}</div>
+      <div class="info"><div class="nm">${i === 0 && x.d === todayStr() ? 'النهاردة' : showDate(x.d)}</div><div class="meta">${x.n} لاعب · ${x.p} دفعة</div></div>
+      <button class="btn sm" onclick="restoreSnap(${i})">استرجع</button></div>`).join('')}</div>` : emptyBox('clock', 'teal', 'لسه مفيش نسخ تلقائية. أول نسخة هتتاخد أول ما تضيف لاعبين.')}
+    <div class="note">${ic('info')}<span>النسخ دي على الموبايل نفسه، وبتنفع لو حصل غلط أو حاجة اتمسحت بالغلط. ولو الموبايل نفسه ضاع، هتحتاج النسخة اللي على Google Drive.</span></div>`);
+}
+function backupNudge() {
+  if (!$('#lock').hidden || $('#modal').classList.contains('open')) return;
+  db.settings.lastNudge = todayStr(); save();
+  showInNotif('حان وقت النسخة الاحتياطية الأسبوعية', 'دوس هنا واحفظها على Google Drive في ثانية ☁️', () => exportData(true), 'cloud');
 }
 // ملخص صغير بيتخزن عشان الـ Service Worker يقدر يبعت إشعار والبرنامج مقفول
 function syncSummary() {
@@ -777,7 +820,8 @@ function renderSettings() {
       ${row('cloud', 'lime', 'حفظ على Google Drive', 'دوس واختار "Drive" من القائمة اللي هتظهر', 'exportData(true)')}
       ${row('share', 'green', 'ابعت النسخة على واتساب', 'ابعتها لنفسك عشان تبقى معاك', 'exportData(true)')}
       ${row('down', 'teal', 'تحميل النسخة على الموبايل', 'تتحفظ في التنزيلات', 'exportData(false)')}
-      ${row('up', 'amber', 'استرجاع من نسخة', 'لو غيرت الموبايل أو البيانات اتمسحت', "$('#importFile').click()")}
+      ${row('clock', 'teal', 'النسخ التلقائية اليومية', `البرنامج بيحفظ لوحده كل يوم · ${snapList().length} نسخة`, 'openSnaps()')}
+      ${row('up', 'amber', 'استرجاع من ملف', 'لو غيرت الموبايل: اختار الملف من Drive', "$('#importFile').click()")}
     </div>
     <div class="note">${ic('info')}<span>البيانات متخزنة على الموبايل ده. احفظ نسخة على Google Drive كل أسبوع، ولو الموبايل ضاع أو اتغيّر، نزّل البرنامج على الجديد ودوس "استرجاع من نسخة" واختار الملف من Drive.</span></div>
 
@@ -1062,13 +1106,14 @@ function applyLicense(lic) {
 }
 applyLicense(licRead());
 const licReady = checkLicense();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkLicense(); render(); dailyAlert(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { autoSnapshot(); checkLicense(); render(); dailyAlert(); } });
 setInterval(checkLicense, 30 * 60 * 1000);
 
 /* ================= التشغيل ================= */
 function go(tab) { ui.tab = tab; closeModal(); render(); window.scrollTo(0, 0); }
 document.querySelectorAll('nav.tabs button[data-tab]').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
 $('#splashName').textContent = db.settings.gymName;
+autoSnapshot();
 render();
 syncSummary();
 setTimeout(async () => {
