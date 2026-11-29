@@ -264,6 +264,9 @@ nav.tabs .fab::before{display:none}
 .wc .note{margin-top:10px;padding:8px 12px;font-size:12px;line-height:1.6;gap:8px}
 .note.warn{border-color:rgba(255,184,77,.3);background:var(--amberbg);color:#ffd9a0}
 .note.warn b{color:var(--amber)}
+.note.dup{border-color:rgba(255,92,92,.35);background:var(--redbg);color:#ffb3b3;margin-top:8px}
+.note.dup b{color:var(--red)}
+input.bad{border-color:var(--red)!important}
 .wc .pricecard{margin-top:10px;padding:12px 14px}
 .wc .pricecard .amt{font-size:28px;line-height:1.25}
 .wc .btn.ipay{margin-top:10px;padding:10px}
@@ -816,8 +819,9 @@ function lastSyncText() {
 /* ================= نظام التحديثات =================
    لإصدار تحديث: غيّر APP_VERSION وأضف ملاحظاته في CHANGELOG، وارفع index.html
    مع version.json بنفس رقم الإصدار والملاحظات. "force": true يجعل التحديث إجبارياً. */
-const APP_VERSION = '2.4';
+const APP_VERSION = '2.5';
 const CHANGELOG = {
+  '2.5': ['منع تسجيل اللاعب نفسه مرتين برقم الهاتف ذاته', 'تنبيه فوري عند كتابة رقم مسجّل من قبل'],
   '2.4': ['زر (+) يتيح تسجيل دفعة أو إضافة لاعب جديد', 'اختيار سريع للاعب عند تسجيل الدفعة، والمتأخرون أولاً'],
   '2.3': ['شاشة ترحيب أوضح تظهر كاملة دون تمرير', 'زر الدفع عبر InstaPay في الواجهة', 'تحسينات في الأداء والتصميم'],
   '2.2': ['ربط Google Drive وحفظ تلقائي لبياناتك', 'الإشعارات مفعّلة تلقائياً', 'مؤثرات صوتية أوضح', 'شاشة ترحيب أبسط'],
@@ -897,8 +901,20 @@ function contactDev() {
 }
 
 /* ================= واتساب ================= */
+/* لاعب آخر مسجّل بنفس رقم الهاتف (يتجاهل اللاعب الجاري تعديله) */
+function phoneOwner(phone, exceptId) {
+  const ph = waPhone(phone);
+  if (!ph || ph.length < 8) return null;
+  return db.players.find(p => p.id !== exceptId && waPhone(p.phone) === ph) || null;
+}
+function pfDup(inp, id) {
+  const o = phoneOwner(inp.value, id || null), box = $('#pfDup');
+  inp.classList.toggle('bad', !!o);
+  box.innerHTML = o ? `${ic('alert')}<span>تم تسجيل هذا الرقم من قبل باسم <b>${esc(o.name)}</b></span>` : '';
+  box.style.display = o ? '' : 'none';
+}
 function waPhone(phone) {
-  let ph = String(phone || '').replace(/\D/g, '');
+  let ph = String(phone || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g, '');
   if (!ph) return null;
   if (ph.startsWith('00')) ph = ph.slice(2);
   else if (ph.startsWith('0')) ph = '20' + ph.slice(1);      // 01xxxxxxxxx → 201xxxxxxxxx
@@ -1143,9 +1159,10 @@ function openPlayerForm(id) {
   <form onsubmit="savePlayer(event,'${p ? p.id : ''}')" oninput="pfCalc(this,event)">
     <label>الاسم *</label><input name="name" required value="${esc(p ? p.name : '')}" autocomplete="off" placeholder="اسم اللاعب">
     <div class="row2">
-      <div><label>رقم الهاتف</label><input name="phone" type="tel" inputmode="tel" class="ltr" style="text-align:right" placeholder="01xxxxxxxxx" value="${esc(p ? p.phone : '')}"></div>
+      <div><label>رقم الهاتف</label><input name="phone" type="tel" inputmode="tel" class="ltr" style="text-align:right" placeholder="01xxxxxxxxx" value="${esc(p ? p.phone : '')}" oninput="pfDup(this,'${p ? p.id : ''}')"></div>
       <div><label>سعر الشهر</label><input name="price" type="number" min="0" inputmode="numeric" value="${p ? p.price : s.defaultPrice}"></div>
     </div>
+    <div class="note dup" id="pfDup" style="display:none"></div>
     ${p ? `
       <label>تاريخ انتهاء الاشتراك (لتصحيحه يدوياً)</label><input name="end" type="date" value="${p.end}" required>
     ` : `
@@ -1177,6 +1194,12 @@ async function savePlayer(e, id) {
   e.preventDefault();
   const f = e.target, name = f.name.value.trim();
   if (!name) return;
+  const dup = phoneOwner(f.phone.value, id || null);
+  if (dup) {
+    Sound.play('error'); buzz([30, 60, 30]);
+    if (await ask(`تم تسجيل هذا اللاعب من قبل.\nرقم الهاتف ${f.phone.value.trim()} مسجّل باسم "${dup.name}".`, { ok: 'عرض اللاعب', cancel: 'رجوع' })) showPlayer(dup.id);
+    return;
+  }
   if (id) {
     const p = player(id);
     Object.assign(p, { name, phone: f.phone.value.trim(), price: Number(f.price.value) || 0, end: f.end.value, notes: f.notes.value.trim() });
