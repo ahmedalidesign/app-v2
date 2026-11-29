@@ -1,6 +1,6 @@
 // يخلي البرنامج يفتح من غير نت، ويبعت إشعار يومي بالمتأخرين.
 // license.json مش بيتخزن أبداً عشان القفل يشتغل.
-const CACHE = 'gym-v4';
+const CACHE = 'gym-v5';
 const DATA = 'gym-data'; // ملخص بيانات اللاعبين للإشعارات (البرنامج بيحدّثه)
 const FILES = ['./', 'index.html', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png', 'badge-96.png'];
 
@@ -23,7 +23,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return;
-  if (url.pathname.endsWith('license.json') || url.pathname.includes('__')) return;
+  if (url.pathname.endsWith('license.json') || url.pathname.endsWith('version.json') || url.pathname.includes('__')) return;
   // ملفات البرنامج: النت الأول (عشان التحديثات توصل)، ولو مفيش نت يفتح من الكاش
   e.respondWith(
     fetch(e.request).then(res => {

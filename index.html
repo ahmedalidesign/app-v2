@@ -655,6 +655,7 @@ function openWelcome() {
       ${f('shield', 'teal', 'نسخ احتياطي')}
       ${f('clock', 'red', 'يعمل دون إنترنت')}
     </div>
+    ${lic.status !== 'paid' ? `<div class="note" style="border-color:rgba(255,184,77,.3);background:var(--amberbg);color:#ffd9a0">${ic('edit')}<span><b style="color:var(--amber)">ملاحظة مهمة:</b> يمكنك طلب أي تعديلات على البرنامج خلال الفترة التجريبية فقط، وبعد التفعيل يُعتمد البرنامج بصيغته النهائية.</span></div>` : ''}
     ${lic.status !== 'paid' ? priceCard(lic) : ''}
     <button class="btn primary full" style="margin-top:16px" onclick="closeWelcome()">${ic('check')} ${lic.status === 'paid' ? 'لنبدأ' : 'ابدأ الفترة التجريبية'}</button>
     ${lic.status !== 'paid' && wa ? `<a class="btn wa full" style="margin-top:8px" href="${wa}" target="_blank">${ic('wa')} أرسل صورة التحويل عبر واتساب</a>` : ''}`);
@@ -663,6 +664,72 @@ function openWelcome() {
 function closeWelcome() {
   db.settings.welcomed = true; save(); closeModal();
   setTimeout(dailyAlert, 500);
+}
+
+/* ================= نظام التحديثات =================
+   لإصدار تحديث: غيّر APP_VERSION وأضف ملاحظاته في CHANGELOG، وارفع index.html
+   مع version.json بنفس رقم الإصدار والملاحظات. "force": true يجعل التحديث إجبارياً. */
+const APP_VERSION = '2.1';
+const CHANGELOG = {
+  '2.1': ['إيقاف اشتراك اللاعب المنقطع دون حذف بياناته', 'نظام تحديثات داخلي', 'زر الدعم الفني عبر واتساب']
+};
+let forceModal = false;
+function verGt(a, b) {
+  const x = String(a || '0').split('.').map(n => +n || 0), y = String(b || '0').split('.').map(n => +n || 0);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false;
+}
+const notesList = notes => `<div class="list" style="margin-top:14px">${notes.map(n => `<div class="pay"><div class="ic lime" style="margin:0">${ic('check')}</div><div class="info" style="font-weight:600">${esc(n)}</div></div>`).join('')}</div>`;
+async function checkUpdate(manual) {
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    const v = await r.json();
+    if (verGt(v.version, APP_VERSION)) { showUpdate(v); return true; }
+    if (manual) { toast('أنت تستخدم أحدث إصدار (' + APP_VERSION + ')'); Sound.play('success'); }
+  } catch (e) {
+    if (manual) ask('تعذّر التحقق من التحديثات.\nتأكد من الاتصال بالإنترنت وأعد المحاولة.', { ok: 'حسناً', cancel: null });
+  }
+  return false;
+}
+function showUpdate(v) {
+  forceModal = false; // عشان openModal يقدر يفتح
+  openModal(`<div class="welcome-top"><div class="logo">${ic('up')}</div>
+      <h3>تحديث جديد متاح 🎉</h3>
+      <div class="lead">الإصدار ${esc(v.version)} · لديك الإصدار ${APP_VERSION}</div>
+      ${v.force ? `<div class="days" style="background:var(--redbg);color:var(--red)">${ic('alert', 'xs')} هذا التحديث إجباري</div>` : ''}
+    </div>
+    ${Array.isArray(v.notes) && v.notes.length ? notesList(v.notes) : ''}
+    <button class="btn primary full" style="margin-top:16px" onclick="applyUpdate()">${ic('down')} تحديث الآن</button>
+    ${v.force ? '' : `<button class="btn ghost full" style="margin-top:8px" onclick="closeModal()">لاحقاً</button>`}
+    <div class="note">${ic('shield')}<span>بياناتك لن تتأثر بالتحديث.</span></div>`);
+  forceModal = !!v.force;
+  Sound.play('notify'); buzz([40, 80, 40]);
+}
+async function applyUpdate() {
+  toast('جارٍ التحديث...');
+  try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) {}
+  try { const keys = await caches.keys(); await Promise.all(keys.filter(k => k.startsWith('gym-v')).map(k => caches.delete(k))); } catch (e) {}
+  location.reload();
+}
+// بعد التحديث: يعرض "ما الجديد" مرة واحدة
+function whatsNew() {
+  const last = db.settings.seenVersion;
+  if (last === APP_VERSION) return false;
+  db.settings.seenVersion = APP_VERSION; save();
+  if (!last || !CHANGELOG[APP_VERSION]) return false;
+  openModal(`<div class="welcome-top"><div class="logo">${ic('check')}</div>
+      <h3>تم التحديث بنجاح ✨</h3>
+      <div class="lead">ما الجديد في الإصدار ${APP_VERSION}</div></div>
+    ${notesList(CHANGELOG[APP_VERSION])}
+    <button class="btn primary full" style="margin-top:16px" onclick="closeModal();setTimeout(dailyAlert,400)">رائع</button>`);
+  Sound.play('success');
+  return true;
+}
+function contactDev() {
+  const wa = waDev(`مرحباً، أحتاج مساعدة في برنامج ${db.settings.gymName} (الإصدار ${APP_VERSION})`);
+  if (!wa) { ask('رقم الدعم الفني غير متاح حالياً.', { ok: 'حسناً', cancel: null }); return; }
+  window.open(wa, '_blank');
 }
 
 /* ================= واتساب ================= */
@@ -855,15 +922,21 @@ function renderSettings() {
       <button class="btn primary full" style="margin-top:16px">${ic('check')} حفظ الإعدادات</button>
     </form>
 
+    <div class="sec"><h2>${H('info', 'teal', 'حول البرنامج')}</h2><span class="hint">الإصدار ${APP_VERSION}</span></div>
+    <div class="list">
+      ${row('renew', 'lime', 'التحقق من التحديثات', `الإصدار الحالي ${APP_VERSION}`, 'checkUpdate(true)')}
+      ${row('wa', 'green', 'الدعم الفني', 'تواصل مع المطوّر عبر واتساب', 'contactDev()')}
+    </div>
+
     <button class="btn danger full" style="margin-top:22px" onclick="wipeAll()">${ic('trash')} مسح كل البيانات</button>
-    <div class="footer">${esc(s.gymName)} · الإصدار 2.0<br>${db.players.length} لاعب · ${db.payments.length} دفعة</div>
+    <div class="footer">${esc(s.gymName)} · الإصدار ${APP_VERSION}<br>${db.players.length} لاعب · ${db.payments.length} دفعة</div>
   </div>`;
 }
 
 /* ================= النوافذ ================= */
 function openModal(html) { $('#sheet').innerHTML = '<div class="grab"></div>' + html; $('#sheet').scrollTop = 0; $('#modal').classList.add('open'); }
-function closeModal() { $('#modal').classList.remove('open'); }
-$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+function closeModal() { if (forceModal) return; $('#modal').classList.remove('open'); }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal' && !forceModal) closeModal(); });
 
 function openPlayerForm(id) {
   const p = id ? player(id) : null;
@@ -1123,7 +1196,11 @@ function applyLicense(lic) {
 }
 applyLicense(licRead());
 const licReady = checkLicense();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { autoSnapshot(); checkLicense(); render(); dailyAlert(); } });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  autoSnapshot(); checkLicense(); render(); dailyAlert();
+  if (!$('#modal').classList.contains('open')) checkUpdate();
+});
 setInterval(checkLicense, 30 * 60 * 1000);
 
 /* ================= التشغيل ================= */
@@ -1137,7 +1214,9 @@ setTimeout(async () => {
   const s = $('#splash'); s.style.opacity = 0; setTimeout(() => s.remove(), 450);
   await Promise.race([licReady, new Promise(r => setTimeout(r, 1500))]);
   if (!$('#lock').hidden) return;
-  if (!db.settings.welcomed) openWelcome(); else setTimeout(dailyAlert, 400);
+  if (!db.settings.welcomed) { db.settings.seenVersion = APP_VERSION; save(); openWelcome(); }
+  else if (!whatsNew()) setTimeout(dailyAlert, 400);
+  setTimeout(() => { if (!$('#modal').classList.contains('open')) checkUpdate(); }, 2500);
 }, 900);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').then(() => { if (db.settings.notify) registerPeriodic(); }).catch(() => {});
