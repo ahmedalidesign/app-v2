@@ -255,7 +255,7 @@ nav.tabs .fab::before{display:none}
     <h2>البرنامج متوقف</h2>
     <p id="lockMsg" style="line-height:1.8;color:var(--muted)"></p>
     <div id="lockPrice"></div>
-    <a class="btn wa full" id="lockWa" target="_blank" hidden>ابعت صورة التحويل على واتساب</a>
+    <a class="btn wa full" id="lockWa" target="_blank" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 2.6a9.4 9.4 0 0 0-8.1 14.2L2.6 21.4l4.7-1.2A9.4 9.4 0 1 0 12 2.6z"/><path fill="currentColor" stroke="none" d="M8.7 7.3c.2-.4.5-.4.8-.4h.6c.2 0 .4.1.5.4l.8 1.9c.1.2 0 .5-.1.7l-.6.7c-.1.2-.1.4 0 .5.6 1 1.4 1.8 2.4 2.4.2.1.4.1.5 0l.7-.8c.2-.2.4-.2.7-.1l1.8.9c.3.1.4.3.4.5 0 .5-.2 1.2-.6 1.6-.5.5-1.4.8-2.3.6-1.6-.4-3.1-1.3-4.3-2.5S7.6 11.4 7.3 9.9c-.2-.9 0-1.9.6-2.5z"/></svg> ابعت صورة التحويل على واتساب</a>
     <button class="btn primary full" onclick="checkLicense(true)">حاول تاني</button>
     <p class="muted" style="margin-top:22px;font-size:13px">بياناتك محفوظة على الموبايل ومش هتتمسح.</p>
     <button class="btn full" onclick="exportData(true)">خد نسخة من بياناتك</button>
@@ -344,6 +344,7 @@ function player(id) { return db.players.find(p => p.id === id); }
 
 const I = {
   chat: '<path d="M20.5 11.5a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1.4-4.4A8.5 8.5 0 1 1 20.5 11.5z"/><path d="M9 10.5h6M9 13.5h4"/>',
+  wa: '<path d="M12 2.6a9.4 9.4 0 0 0-8.1 14.2L2.6 21.4l4.7-1.2A9.4 9.4 0 1 0 12 2.6z"/><path fill="currentColor" stroke="none" d="M8.7 7.3c.2-.4.5-.4.8-.4h.6c.2 0 .4.1.5.4l.8 1.9c.1.2 0 .5-.1.7l-.6.7c-.1.2-.1.4 0 .5.6 1 1.4 1.8 2.4 2.4.2.1.4.1.5 0l.7-.8c.2-.2.4-.2.7-.1l1.8.9c.3.1.4.3.4.5 0 .5-.2 1.2-.6 1.6-.5.5-1.4.8-2.3.6-1.6-.4-3.1-1.3-4.3-2.5S7.6 11.4 7.3 9.9c-.2-.9 0-1.9.6-2.5z"/>',
   renew: '<path d="M20 11a8 8 0 0 0-14.8-4M4 3v4h4M4 13a8 8 0 0 0 14.8 4M20 21v-4h-4"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
@@ -650,7 +651,7 @@ function openWelcome() {
     </div>
     ${lic.status !== 'paid' ? priceCard(lic) : ''}
     <button class="btn primary full" style="margin-top:16px" onclick="closeWelcome()">${ic('check')} ${lic.status === 'paid' ? 'يلا نبدأ' : 'ابدأ الفترة التجريبية'}</button>
-    ${lic.status !== 'paid' && wa ? `<a class="btn wa full" style="margin-top:8px" href="${wa}" target="_blank">${ic('chat')} ابعت صورة التحويل على واتساب</a>` : ''}`);
+    ${lic.status !== 'paid' && wa ? `<a class="btn wa full" style="margin-top:8px" href="${wa}" target="_blank">${ic('wa')} ابعت صورة التحويل على واتساب</a>` : ''}`);
   Sound.play('whoosh');
 }
 function closeWelcome() {
@@ -707,7 +708,7 @@ function playerRow(p) {
     <div class="side">
       <span class="pill ${st.k}">${st.label}</span>
       <div class="btns">
-        ${st.k !== 'ok' ? `<button class="iconbtn wa" onclick="event.stopPropagation();sendWa('${p.id}')" aria-label="تذكير واتساب">${ic('chat')}</button>` : ''}
+        ${st.k !== 'ok' ? `<button class="iconbtn wa" onclick="event.stopPropagation();sendWa('${p.id}')" aria-label="تذكير واتساب">${ic('wa')}</button>` : ''}
         <button class="iconbtn go" onclick="event.stopPropagation();openRenew('${p.id}')" aria-label="تجديد">${ic('renew')}</button>
       </div>
     </div>
@@ -818,7 +819,7 @@ function renderSettings() {
     <div class="sec" style="margin-top:0"><h2>${H('shield', 'teal', 'النسخ الاحتياطي')}</h2><span class="hint">آخر نسخة: ${s.lastBackup ? showDate(s.lastBackup) : 'لسه'}</span></div>
     <div class="list">
       ${row('cloud', 'lime', 'حفظ على Google Drive', 'دوس واختار "Drive" من القائمة اللي هتظهر', 'exportData(true)')}
-      ${row('share', 'green', 'ابعت النسخة على واتساب', 'ابعتها لنفسك عشان تبقى معاك', 'exportData(true)')}
+      ${row('wa', 'green', 'ابعت النسخة على واتساب', 'ابعتها لنفسك عشان تبقى معاك', 'exportData(true)')}
       ${row('down', 'teal', 'تحميل النسخة على الموبايل', 'تتحفظ في التنزيلات', 'exportData(false)')}
       ${row('clock', 'teal', 'النسخ التلقائية اليومية', `البرنامج بيحفظ لوحده كل يوم · ${snapList().length} نسخة`, 'openSnaps()')}
       ${row('up', 'amber', 'استرجاع من ملف', 'لو غيرت الموبايل: اختار الملف من Drive', "$('#importFile').click()")}
@@ -986,7 +987,7 @@ function showPlayer(id) {
     ${p.notes ? `<div class="note">${ic('info')}<span>${esc(p.notes)}</span></div>` : ''}
     <div class="actions">
       <button class="btn primary" onclick="openRenew('${id}')">${ic('renew')} تجديد</button>
-      ${p.phone ? `<button class="btn wa" onclick="sendWa('${id}')">${ic('chat')} واتساب</button>` : ''}
+      ${p.phone ? `<button class="btn wa" onclick="sendWa('${id}')">${ic('wa')} واتساب</button>` : ''}
       <button class="btn" onclick="openPlayerForm('${id}')">${ic('edit')} تعديل</button>
     </div>
     <div class="sec"><h2>${H('receipt', 'lime', 'سجل الدفع')} <span class="count">${pays.length}</span></h2></div>
