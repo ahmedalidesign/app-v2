@@ -6,13 +6,10 @@
     </linearGradient>
   </defs>
   <rect width="512" height="512" rx="120" fill="url(#g)"/>
-  <!-- مقاتل كونغ فو في ركلة جانبية عالية -->
-  <g fill="none" stroke="#121a02" stroke-width="40" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M214 212 L262 300"/>
-    <path d="M262 300 L350 258 L442 222"/>
-    <path d="M262 300 L246 378 L228 446"/>
-    <path d="M226 232 L290 232 L322 192"/>
-    <path d="M226 232 L166 268 L112 244"/>
+  <circle cx="256" cy="256" r="184" fill="#121a02" fill-opacity=".13" stroke="#121a02" stroke-opacity=".27" stroke-width="6"/>
+  <!-- Kung Fu fighter: Material Symbols "sports_martial_arts" (Apache 2.0) -->
+  <g fill="#121a02" transform="translate(256 256) scale(14.15) translate(-12 -11.5)">
+    <path d="M19.8 2l-8.2 6.7-1.21-1.04 3.6-2.08L9.41 1 8 2.41l2.74 2.74L5 8.46l-1.19 4.29L6.27 17 8 16l-2.03-3.5.35-1.3L9.5 13l.5 9h2l.5-10 8.5-8.5z"/>
+    <circle cx="5" cy="5" r="2"/>
   </g>
-  <circle cx="178" cy="138" r="42" fill="#121a02"/>
 </svg>
