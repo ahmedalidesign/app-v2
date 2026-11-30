@@ -269,6 +269,13 @@ nav.tabs .fab::before{display:none}
 .note.dup b{color:var(--red)}
 input.bad{border-color:var(--red)!important}
 .fhint{font-size:12px;color:var(--muted);margin-top:6px}
+.tile.tap{cursor:pointer;transition:transform .12s,border-color .15s}
+.tile.tap:active{transform:scale(.97);border-color:rgba(198,244,50,.35)}
+.linkbtn{background:none;border:0;padding:2px 0;font:inherit;color:#ff9a9a;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:2px;text-decoration:underline;text-underline-offset:3px}
+.linkbtn svg{width:13px;height:13px}
+.linkbtn{white-space:nowrap;flex:none}
+.sec .linkbtn.hint{font-size:12px;font-weight:600}
+.sec h2{white-space:nowrap}
 .wc .pricecard{margin-top:10px;padding:12px 14px}
 .wc .pricecard .amt{font-size:28px;line-height:1.25}
 .wc .btn.ipay{margin-top:10px;padding:10px}
@@ -821,8 +828,9 @@ function lastSyncText() {
 /* ================= نظام التحديثات =================
    لإصدار تحديث: غيّر APP_VERSION وأضف ملاحظاته في CHANGELOG، وارفع index.html
    مع version.json بنفس رقم الإصدار والملاحظات. "force": true يجعل التحديث إجبارياً. */
-const APP_VERSION = '2.7';
+const APP_VERSION = '2.8';
 const CHANGELOG = {
+  '2.8': ['اضغط على "المتبقي" أو بطاقة "متأخر" لعرض قائمة المتأخرين مباشرة'],
   '2.7': ['نسبة التحصيل في الرئيسية أصبحت تُحسب من عدد اللاعبين الذين دفعوا، مع المبلغ المتبقي على المتأخرين'],
   '2.6': ['تحديد تاريخ نهاية الاشتراك مباشرة، وتُحسب البداية تلقائياً', 'تعديل تاريخ انتهاء الاشتراك عند التجديد ليوافق يوم التجديد المعتاد'],
   '2.5': ['منع تسجيل اللاعب نفسه مرتين برقم الهاتف ذاته', 'تنبيه فوري عند كتابة رقم مسجّل من قبل'],
@@ -998,16 +1006,16 @@ function renderHome() {
       <div class="amt">${num(inc)} <small>جنيه</small></div>
       <div class="prog"><i style="width:${pct}%"></i></div>
       <div class="sub">${!ps.length ? '<span>لا يوجد لاعبون بعد</span>' : late.length
-        ? `<span>دفع ${active} من ${ps.length} لاعبين (${pct}%)</span><span>المتبقي ${money(lateMoney)}</span>`
+        ? `<span>دفع ${active} من ${ps.length} لاعبين (${pct}%)</span><button class="linkbtn" onclick="showList('late')">المتبقي ${money(lateMoney)} ${ic('chevL', 'xs')}</button>`
         : `<span>دفع جميع اللاعبين ✓</span><span>${ps.length} لاعب</span>`}</div>
     </div>
     <div class="tiles">
-      <div class="tile"><div class="ic teal">${ic('users')}</div><b>${ps.length}</b><small>لاعب</small></div>
+      <div class="tile tap" onclick="showList('all')"><div class="ic teal">${ic('users')}</div><b>${ps.length}</b><small>لاعب</small></div>
       <div class="tile"><div class="ic green">${ic('check')}</div><b>${active}</b><small>اشتراك ساري</small></div>
-      <div class="tile"><div class="ic red">${ic('clock')}</div><b>${late.length}</b><small>متأخر</small></div>
+      <div class="tile tap" onclick="showList('late')"><div class="ic red">${ic('clock')}</div><b>${late.length}</b><small>متأخر</small></div>
     </div>
     ${!db.players.length ? `<div class="card welcome" style="margin-top:16px"><div class="ic lime">${ic('dumbbell')}</div><b>مرحباً بك 👋</b><div class="muted">ابدأ بإضافة أول لاعب، وسيتابع البرنامج الاشتراكات والدخل تلقائياً.</div><button class="btn primary" style="margin-top:16px" onclick="openPlayerForm()">${ic('plus')} إضافة أول لاعب</button></div>` : `
-    <div class="sec"><h2>${H('alert', 'red', 'المتأخرون عن الدفع')} <span class="count red">${late.length}</span></h2>${late.length ? `<span class="hint">المستحق ${money(lateMoney)}</span>` : ''}</div>
+    <div class="sec"><h2>${H('alert', 'red', 'المتأخرون عن الدفع')} <span class="count red">${late.length}</span></h2>${late.length ? `<button class="linkbtn hint" onclick="showList('late')">المستحق ${money(lateMoney)}</button>` : ''}</div>
     ${late.length ? `<div class="list">${late.map(playerRow).join('')}</div>` : emptyBox('check', 'green', 'لا يوجد متأخرون، الجميع سدّدوا 👌')}
     <div class="sec"><h2>${H('hourglass', 'amber', 'ينتهي قريباً')} <span class="count amber">${soon.length}</span></h2><span class="hint">خلال ${db.settings.soonDays} أيام</span></div>
     ${soon.length ? `<div class="list">${soon.map(playerRow).join('')}</div>` : emptyBox('clock', 'amber', 'لا توجد اشتراكات تنتهي قريباً')}`}
@@ -1460,6 +1468,8 @@ setInterval(checkLicense, 30 * 60 * 1000);
 
 /* ================= التشغيل ================= */
 function go(tab) { ui.tab = tab; closeModal(); render(); window.scrollTo(0, 0); }
+// فتح قائمة اللاعبين مُصفّاة (من بطاقات الرئيسية)
+function showList(filter) { ui.filter = filter; ui.q = ''; Sound.play('tap'); go('players'); }
 // زر الرجوع في الأندرويد: يقفل النوافذ الأول، وبعدها يرجع للرئيسية، وبعدها يخرج
 window.appBack = function () {
   if ($('#dlg').classList.contains('open')) { ($('#dlgNo') || $('#dlgOk')).click(); return true; }
@@ -1468,7 +1478,7 @@ window.appBack = function () {
   if (ui.tab !== 'home') { go('home'); return true; }
   return false;
 };
-document.querySelectorAll('nav.tabs button[data-tab]').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+document.querySelectorAll('nav.tabs button[data-tab]').forEach(b => b.addEventListener('click', () => { if (b.dataset.tab === 'players' && ui.tab !== 'players') ui.filter = 'all'; go(b.dataset.tab); }));
 $('#splashName').textContent = db.settings.gymName;
 autoSnapshot();
 render();
