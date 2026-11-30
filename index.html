@@ -821,8 +821,9 @@ function lastSyncText() {
 /* ================= نظام التحديثات =================
    لإصدار تحديث: غيّر APP_VERSION وأضف ملاحظاته في CHANGELOG، وارفع index.html
    مع version.json بنفس رقم الإصدار والملاحظات. "force": true يجعل التحديث إجبارياً. */
-const APP_VERSION = '2.6';
+const APP_VERSION = '2.7';
 const CHANGELOG = {
+  '2.7': ['نسبة التحصيل في الرئيسية أصبحت تُحسب من عدد اللاعبين الذين دفعوا، مع المبلغ المتبقي على المتأخرين'],
   '2.6': ['تحديد تاريخ نهاية الاشتراك مباشرة، وتُحسب البداية تلقائياً', 'تعديل تاريخ انتهاء الاشتراك عند التجديد ليوافق يوم التجديد المعتاد'],
   '2.5': ['منع تسجيل اللاعب نفسه مرتين برقم الهاتف ذاته', 'تنبيه فوري عند كتابة رقم مسجّل من قبل'],
   '2.4': ['زر (+) يتيح تسجيل دفعة أو إضافة لاعب جديد', 'اختيار سريع للاعب عند تسجيل الدفعة، والمتأخرون أولاً'],
@@ -978,8 +979,8 @@ function renderHome() {
   const soon = sortPlayers(ps.filter(p => status(p).k === 'soon'));
   const active = ps.length - late.length;
   const inc = monthIncome(ym), prev = monthIncome(addMonths(ym + '-01', -1).slice(0, 7));
-  const expected = ps.reduce((s, p) => s + Number(p.price || 0), 0);
-  const pct = expected ? Math.min(100, Math.round(inc / expected * 100)) : 0;
+  // نسبة التحصيل = اللاعبون الذين اشتراكهم مدفوع ÷ كل اللاعبين النشطين (المتأخر يُنقصها)
+  const pct = ps.length ? Math.floor(active / ps.length * 100) : 0;
   const lateMoney = late.reduce((s, p) => s + Number(p.price || 0), 0);
   const lb = db.settings.lastBackup;
   const needBackup = ps.length && (!lb || diffDays(t, lb) >= 7);
@@ -996,7 +997,9 @@ function renderHome() {
       <div class="lbl"><span>دخل شهر ${MONTHS[+ym.slice(5) - 1]}</span>${trend}</div>
       <div class="amt">${num(inc)} <small>جنيه</small></div>
       <div class="prog"><i style="width:${pct}%"></i></div>
-      <div class="sub"><span>تم تحصيل ${pct}% من المتوقع</span><span>المتوقع ${money(expected)}</span></div>
+      <div class="sub">${!ps.length ? '<span>لا يوجد لاعبون بعد</span>' : late.length
+        ? `<span>دفع ${active} من ${ps.length} لاعبين (${pct}%)</span><span>المتبقي ${money(lateMoney)}</span>`
+        : `<span>دفع جميع اللاعبين ✓</span><span>${ps.length} لاعب</span>`}</div>
     </div>
     <div class="tiles">
       <div class="tile"><div class="ic teal">${ic('users')}</div><b>${ps.length}</b><small>لاعب</small></div>
