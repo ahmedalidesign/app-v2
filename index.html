@@ -809,6 +809,31 @@ async function driveLinkAsk() {
   };
   NATIVE.driveLink();
 }
+// ربط Drive: استرجاع نسخة موجودة (بعد تثبيت جديد) أو إنشاء ملف حفظ جديد
+function openDriveConnect() {
+  if (!NATIVE || !NATIVE.driveRestore) return driveLinkAsk(); // تطبيق قديم لا يدعم الاسترجاع
+  openModal(`<h3>ربط Google Drive</h3><div class="lead">بياناتك تُحفظ تلقائياً على حسابك في Google</div>
+  <button class="qa ${db.players.length ? '' : 'main'}" onclick="driveRestoreAsk()"><div class="ic lime">${ic('renew')}</div><div class="t"><b>لديّ نسخة على Google Drive</b><small>استرجاع بياناتك بعد تثبيت التطبيق من جديد</small></div>${ic('chevL')}</button>
+  <button class="qa ${db.players.length ? 'main' : ''}" onclick="closeModal();driveLinkAsk()"><div class="ic teal">${ic('cloud')}</div><div class="t"><b>إنشاء ملف حفظ جديد</b><small>أول مرة تربط فيها البرنامج بـ Drive</small></div>${ic('chevL')}</button>
+  <div class="actions"><button type="button" class="btn ghost" onclick="closeModal()">إلغاء</button></div>`);
+}
+async function driveRestoreAsk() {
+  closeModal();
+  if (!(await ask('سيُفتح منتقي الملفات:\n١. اضغط ☰ واختر Google Drive (حسابك)\n٢. اختر الملف Bahaey-backup.json\n\nستُسترجع بياناتك فوراً، ويستمر الحفظ التلقائي على الملف نفسه.', { ok: 'متابعة' }))) return;
+  NATIVE.driveRestore();
+}
+window.onDriveRestored = async (ok, isDrive, text) => {
+  if (!ok) return; // ألغى الاختيار
+  let d;
+  try { d = JSON.parse(text); if (!Array.isArray(d.players) || !Array.isArray(d.payments)) throw 0; }
+  catch (e) { Sound.play('error'); ask('هذا الملف ليس نسخة احتياطية صالحة.\nاختر الملف Bahaey-backup.json', { ok: 'حسناً', cancel: null }); render(); return; }
+  if (db.players.length && !(await ask(`تحتوي النسخة على ${d.players.length} لاعب و${d.payments.length} دفعة.\nستحل محل البيانات الحالية. هل أنت متأكد؟`, { ok: 'استعادة' }))) { render(); return; }
+  d.settings = Object.assign({}, DEFAULTS, d.settings || {});
+  db = d; syncTrialStart(); save(); applyLicense(licRead()); render();
+  toast(`تمت استعادة ${d.players.length} لاعب من Google Drive`); Sound.play('success'); buzz([15, 40, 15]);
+  if (!driveInfo().linked) ask('تمت الاستعادة، لكن تعذّر ربط الملف للحفظ التلقائي.\nاضغط "ربط Google Drive" من الإعدادات واختر "إنشاء ملف حفظ جديد".', { ok: 'حسناً', cancel: null });
+  else if (!isDrive) ask('تمت الاستعادة من ملف على الهاتف وليس على Google Drive.', { ok: 'حسناً', cancel: null });
+};
 function driveSaveNow() { driveManual = true; toast('جارٍ الحفظ على Google Drive...'); try { NATIVE.driveWrite(JSON.stringify(db)); } catch (e) {} }
 async function driveUnlinkAsk() {
   if (!(await ask('إلغاء ربط Google Drive؟\nلن تُحفظ بياناتك تلقائياً بعد ذلك، والملف الموجود على Drive سيبقى كما هو.', { ok: 'إلغاء الربط', danger: true }))) return;
@@ -816,7 +841,7 @@ async function driveUnlinkAsk() {
 }
 // زر "احفظ على Drive" في التنبيهات: داخل التطبيق يربط/يحفظ، وفي المتصفح يشارك الملف
 function backupNow() {
-  if (NATIVE && NATIVE.driveStatus) { if (driveInfo().linked) driveSaveNow(); else driveLinkAsk(); return; }
+  if (NATIVE && NATIVE.driveStatus) { if (driveInfo().linked) driveSaveNow(); else openDriveConnect(); return; }
   exportData(true);
 }
 function lastSyncText() {
@@ -828,8 +853,9 @@ function lastSyncText() {
 /* ================= نظام التحديثات =================
    لإصدار تحديث: غيّر APP_VERSION وأضف ملاحظاته في CHANGELOG، وارفع index.html
    مع version.json بنفس رقم الإصدار والملاحظات. "force": true يجعل التحديث إجبارياً. */
-const APP_VERSION = '3.2';
+const APP_VERSION = '3.3';
 const CHANGELOG = {
+  '3.3': ['استرجاع بياناتك من Google Drive بعد تثبيت التطبيق من جديد، ويستمر الحفظ التلقائي على الملف نفسه'],
   '3.2': ['الفترة التجريبية تبدأ من أول تشغيل على كل هاتف'],
   '3.1': ['مدة الاشتراك تُحدَّد بعدد الأشهر، ويُحسب تاريخ النهاية تلقائياً'],
   '3.0': ['تعديل تاريخ نهاية الاشتراك بحرية لمدة أقل أو أكثر من شهر، دون تغيير تاريخ البداية'],
@@ -1018,7 +1044,7 @@ function renderHome() {
       <div class="tile tap" onclick="showList('ok')"><div class="ic green">${ic('check')}</div><b>${active}</b><small>اشتراك ساري</small></div>
       <div class="tile tap" onclick="showList('late')"><div class="ic red">${ic('clock')}</div><b>${late.length}</b><small>متأخر</small></div>
     </div>
-    ${!db.players.length ? `<div class="card welcome" style="margin-top:16px"><div class="ic lime">${ic('dumbbell')}</div><b>مرحباً بك 👋</b><div class="muted">ابدأ بإضافة أول لاعب، وسيتابع البرنامج الاشتراكات والدخل تلقائياً.</div><button class="btn primary" style="margin-top:16px" onclick="openPlayerForm()">${ic('plus')} إضافة أول لاعب</button></div>` : `
+    ${!db.players.length ? `<div class="card welcome" style="margin-top:16px"><div class="ic lime">${ic('dumbbell')}</div><b>مرحباً بك 👋</b><div class="muted">ابدأ بإضافة أول لاعب، وسيتابع البرنامج الاشتراكات والدخل تلقائياً.</div><button class="btn primary" style="margin-top:16px" onclick="openPlayerForm()">${ic('plus')} إضافة أول لاعب</button>${NATIVE && NATIVE.driveRestore && !driveInfo().linked ? `<button class="btn full" style="margin-top:10px" onclick="driveRestoreAsk()">${ic('cloud')} استرجاع بياناتي من Google Drive</button>` : ''}</div>` : `
     <div class="sec"><h2>${H('alert', 'red', 'المتأخرون عن الدفع')} <span class="count red">${late.length}</span></h2>${late.length ? `<button class="linkbtn hint" onclick="showList('late')">المستحق ${money(lateMoney)}</button>` : ''}</div>
     ${late.length ? `<div class="list">${late.map(playerRow).join('')}</div>` : emptyBox('check', 'green', 'لا يوجد متأخرون، الجميع سدّدوا 👌')}
     <div class="sec"><h2>${H('hourglass', 'amber', 'ينتهي قريباً')} <span class="count amber">${soon.length}</span></h2><span class="hint">خلال ${db.settings.soonDays} أيام</span></div>
@@ -1095,7 +1121,7 @@ function renderSettings() {
         ? (driveInfo().linked
           ? row('cloud', 'lime', 'Google Drive مرتبط ✓', `يُحفظ تلقائياً بعد كل تعديل · ${lastSyncText()}`, 'driveSaveNow()')
             + row('trash', 'red', 'إلغاء ربط Google Drive', 'إيقاف الحفظ التلقائي', 'driveUnlinkAsk()')
-          : row('cloud', 'lime', 'ربط Google Drive', 'حفظ تلقائي لبياناتك على حسابك في Google', 'driveLinkAsk()'))
+          : row('cloud', 'lime', 'ربط Google Drive', 'حفظ تلقائي لبياناتك على حسابك في Google', 'openDriveConnect()'))
         : row('cloud', 'lime', 'حفظ على Google Drive', 'اضغط ثم اختر "Drive" من القائمة التي ستظهر', 'exportData(true)')}
       ${row('wa', 'green', 'إرسال النسخة عبر واتساب', 'أرسلها لنفسك لتبقى محفوظة لديك', 'exportData(true)')}
       ${row('down', 'teal', 'تنزيل النسخة على الهاتف', 'تُحفظ في مجلد التنزيلات', 'exportData(false)')}
