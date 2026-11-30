@@ -734,7 +734,7 @@ function priceCard(lic, forceButton) {
 }
 function openWelcome() {
   const lic = licRead(), paid = lic.status === 'paid';
-  const left = lic.until ? Math.max(0, diffDays(lic.until, todayStr())) : null;
+  const left = trialEnd(lic) ? Math.max(0, diffDays(trialEnd(lic), todayStr())) : null;
   const wa = waDev(`مرحباً، أودّ تفعيل برنامج ${db.settings.gymName} 👋`);
   const showWa = false; // الرئيسية تركّز على الدفع عبر InstaPay فقط (إرسال الإيصال في شاشة القفل والدعم الفني)
   const f = (icon, color, t) => `<div><span class="ic ${color}">${ic(icon)}</span>${t}</div>`;
@@ -828,8 +828,9 @@ function lastSyncText() {
 /* ================= نظام التحديثات =================
    لإصدار تحديث: غيّر APP_VERSION وأضف ملاحظاته في CHANGELOG، وارفع index.html
    مع version.json بنفس رقم الإصدار والملاحظات. "force": true يجعل التحديث إجبارياً. */
-const APP_VERSION = '3.1';
+const APP_VERSION = '3.2';
 const CHANGELOG = {
+  '3.2': ['الفترة التجريبية تبدأ من أول تشغيل على كل هاتف'],
   '3.1': ['مدة الاشتراك تُحدَّد بعدد الأشهر، ويُحسب تاريخ النهاية تلقائياً'],
   '3.0': ['تعديل تاريخ نهاية الاشتراك بحرية لمدة أقل أو أكثر من شهر، دون تغيير تاريخ البداية'],
   '2.9': ['بطاقات الرئيسية (لاعب، اشتراك ساري، متأخر) تفتح القائمة الخاصة بها مباشرة'],
@@ -1393,7 +1394,7 @@ $('#importFile').addEventListener('change', e => {
       if (!Array.isArray(d.players) || !Array.isArray(d.payments)) throw 0;
       if (!(await ask(`تحتوي النسخة على ${d.players.length} لاعب و${d.payments.length} دفعة.\nستحل محل البيانات الحالية. هل أنت متأكد؟`, { ok: 'استعادة' }))) return;
       d.settings = Object.assign({}, DEFAULTS, d.settings || {});
-      db = d; save(); render(); toast('تمت استعادة البيانات');
+      db = d; syncTrialStart(); save(); applyLicense(licRead()); render(); toast('تمت استعادة البيانات');
     } catch (err) { ask('هذا الملف ليس نسخة احتياطية صالحة', { ok: 'حسناً', cancel: null }); }
   };
   r.readAsText(file);
@@ -1402,7 +1403,9 @@ $('#importFile').addEventListener('change', e => {
 /* ================= الترخيص (التحكم عن بعد) =================
    البرنامج بيقرا ملف license.json من الاستضافة بتاعتك كل ما يتفتح.
    status: "active" = شغال  |  "locked" = مقفول  |  "paid" = اتدفع، يتفتح للأبد ومبيتحققش تاني
-   until:  "2026-12-31" (اختياري) = يتقفل لوحده بعد التاريخ ده (فترة تجريبية)
+   trialDays: 14 = فترة تجريبية لكل موبايل لوحده، تبدأ من أول مرة يتفتح فيها البرنامج عليه
+   until:  "2026-12-31" (اختياري، لو مفيش trialDays) = تاريخ نهاية واحد لكل الموبايلات
+   تاريخ بداية التجربة بيتحفظ كمان جوه البيانات والنسخ الاحتياطية، فاستعادة نسخة قديمة مبتصفّرش العداد.
    لو الموبايل فضل من غير نت أكتر من MAX_OFFLINE_DAYS يوم، البرنامج بيطلب نت عشان يتحقق. */
 const LICENSE_URL = 'license.json';
 const MAX_OFFLINE_DAYS = 5;
@@ -1410,6 +1413,19 @@ const LIC_KEY = 'gymLic_v1';
 
 function licRead() { try { return JSON.parse(localStorage.getItem(LIC_KEY)) || {}; } catch (e) { return {}; } }
 function licWrite(l) { try { localStorage.setItem(LIC_KEY, JSON.stringify(l)); } catch (e) {} }
+// آخر يوم في الفترة التجريبية على الموبايل ده
+function trialEnd(lic) {
+  if (lic.trialDays > 0) return addDays(lic.firstSeen || todayStr(), lic.trialDays);
+  return lic.until || null;
+}
+// بداية التجربة = أقدم تاريخ معروف (من الترخيص المحلي، أو البيانات، أو أول لاعب اتسجل)
+function syncTrialStart() {
+  const lic = licRead();
+  let fs = lic.firstSeen || todayStr();
+  [db.firstSeen, ...db.players.map(p => p.created)].forEach(c => { if (c && c < fs) fs = c; });
+  if (lic.firstSeen !== fs) { lic.firstSeen = fs; licWrite(lic); }
+  if (db.firstSeen !== fs) { db.firstSeen = fs; persist(); }
+}
 
 async function checkLicense(manual) {
   const lic = licRead();
@@ -1419,7 +1435,7 @@ async function checkLicense(manual) {
     const r = await fetch(LICENSE_URL + '?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw new Error(r.status);
     const d = await r.json();
-    Object.assign(lic, { status: d.status, until: d.until || null, message: d.message || '', contact: d.contact || '', price: d.price || '', instapay: d.instapay || '', checked: todayStr() });
+    Object.assign(lic, { status: d.status, until: d.until || null, trialDays: Number(d.trialDays) || 0, message: d.message || '', contact: d.contact || '', price: d.price || '', instapay: d.instapay || '', checked: todayStr() });
   } catch (e) {
     if (manual) ask('تعذّر الاتصال بالإنترنت.\nتأكد من اتصالك وأعد المحاولة.', { ok: 'حسناً', cancel: null });
   }
@@ -1431,7 +1447,7 @@ function applyLicense(lic) {
   let msg = '';
   if (lic.status === 'paid') msg = '';
   else if (lic.status === 'locked') msg = lic.message || 'البرنامج متوقف مؤقتاً. تواصل مع المطوّر.';
-  else if (lic.until && t > lic.until) msg = lic.message || 'انتهت الفترة التجريبية. تواصل مع المطوّر لتفعيل البرنامج.';
+  else if (trialEnd(lic) && t > trialEnd(lic)) msg = lic.message || 'انتهت الفترة التجريبية. تواصل مع المطوّر لتفعيل البرنامج.';
   else if (diffDays(t, lic.checked || lic.firstSeen || t) > MAX_OFFLINE_DAYS) msg = 'يحتاج البرنامج إلى الاتصال بالإنترنت للتحقق من التفعيل. شغّل الإنترنت واضغط "أعد المحاولة".';
   const wasLocked = !$('#lock').hidden;
   $('#lock').hidden = !msg;
@@ -1441,12 +1457,13 @@ function applyLicense(lic) {
   const wa = waDev(`مرحباً، أودّ تفعيل برنامج ${db.settings.gymName} 👋`);
   $('#lockWa').hidden = !wa; if (wa) $('#lockWa').href = wa;
   const bar = $('#trialBar');
-  if (!msg && lic.until && lic.status !== 'paid') {
-    const left = diffDays(lic.until, t);
+  if (!msg && trialEnd(lic) && lic.status !== 'paid') {
+    const left = diffDays(trialEnd(lic), t);
     bar.hidden = false;
     bar.textContent = (left === 0 ? 'نسخة تجريبية · اليوم هو الأخير' : `نسخة تجريبية · يتبقى ${daysWord(left)}`) + ' · اعرف السعر';
   } else bar.hidden = true;
 }
+syncTrialStart();
 applyLicense(licRead());
 const licReady = checkLicense();
 document.addEventListener('visibilitychange', () => {

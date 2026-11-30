@@ -1,6 +1,6 @@
 {
   "status": "active",
-  "until": "2026-12-13",
+  "trialDays": 14,
   "price": "2000",
   "instapay": "https://ipn.eg/S/ahmedbmisr/instapay/40rquY",
   "contact": "+201025224046",
