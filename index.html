@@ -828,8 +828,9 @@ function lastSyncText() {
 /* ================= نظام التحديثات =================
    لإصدار تحديث: غيّر APP_VERSION وأضف ملاحظاته في CHANGELOG، وارفع index.html
    مع version.json بنفس رقم الإصدار والملاحظات. "force": true يجعل التحديث إجبارياً. */
-const APP_VERSION = '3.0';
+const APP_VERSION = '3.1';
 const CHANGELOG = {
+  '3.1': ['مدة الاشتراك تُحدَّد بعدد الأشهر، ويُحسب تاريخ النهاية تلقائياً'],
   '3.0': ['تعديل تاريخ نهاية الاشتراك بحرية لمدة أقل أو أكثر من شهر، دون تغيير تاريخ البداية'],
   '2.9': ['بطاقات الرئيسية (لاعب، اشتراك ساري، متأخر) تفتح القائمة الخاصة بها مباشرة'],
   '2.8': ['اضغط على "المتبقي" أو بطاقة "متأخر" لعرض قائمة المتأخرين مباشرة'],
@@ -1184,16 +1185,12 @@ function openPlayerForm(id) {
     ${p ? `
       <label>تاريخ انتهاء الاشتراك (لتصحيحه يدوياً)</label><input name="end" type="date" value="${p.end}" required>
     ` : `
+      <label>تاريخ بداية الاشتراك</label><input name="start" type="date" value="${t}" required>
       <label class="toggle"><span>دفع الاشتراك الآن</span><input type="checkbox" name="paid" class="swi" checked><span class="sw"></span></label>
       <div id="paidBox" class="row2">
         <div><label>عدد الأشهر</label><input name="months" type="number" min="1" max="24" value="1" inputmode="numeric"></div>
         <div><label>المبلغ المدفوع</label><input name="amount" type="number" min="0" inputmode="numeric" value="${s.defaultPrice}"></div>
       </div>
-      <div class="row2">
-        <div><label>بداية الاشتراك</label><input name="start" type="date" value="${t}" required></div>
-        <div id="endBox"><label>نهاية الاشتراك</label><input name="end" type="date" value="${addMonths(t, 1)}"></div>
-      </div>
-      <div class="fhint" id="pfHint">النهاية تُحسب تلقائياً بعد شهر من البداية، ويمكنك تغييرها إذا كانت المدة أقل أو أكثر.</div>
       <div class="note" id="pfPrev"></div>
     `}
     <label>ملاحظات</label><input name="notes" value="${esc(p ? p.notes : '')}" placeholder="اختياري">
@@ -1207,16 +1204,11 @@ function pfCalc(f, e) {
   const tn = e && e.target && e.target !== f ? e.target.name : '';
   const m = Math.max(1, Number(f.months.value) || 1);
   if (!tn || tn === 'price' || tn === 'months') f.amount.value = (Number(f.price.value) || 0) * m;
-  // النهاية تُحسب من البداية + المدة، ويمكن تعديلها يدوياً (مدة أقصر أو أطول) دون تغيير البداية
-  if (!tn || tn === 'start' || tn === 'months') { if (f.start.value) f.end.value = addMonths(f.start.value, m); }
   const paid = f.paid.checked;
   $('#paidBox').style.display = paid ? '' : 'none';
-  $('#endBox').style.display = paid ? '' : 'none';
-  $('#pfHint').style.display = paid ? '' : 'none';
-  const start = f.start.value || todayStr(), end = f.end.value || addMonths(start, m);
-  const custom = end !== addMonths(start, m) && end > start ? ` (${daysWord(diffDays(end, start))})` : '';
+  const start = f.start.value || todayStr(), end = addMonths(start, m);
   $('#pfPrev').innerHTML = paid
-    ? `${ic('info')}<span>الاشتراك من <b>${showDate(start)}</b> إلى <b>${showDate(end)}</b>${custom}، ويُسجَّل مبلغ <b>${money(f.amount.value)}</b> في دخل ${monthName(pfPayDate(start).slice(0, 7))}</span>`
+    ? `${ic('info')}<span>الاشتراك من <b>${showDate(start)}</b> إلى <b>${showDate(end)}</b>، ويُسجَّل مبلغ <b>${money(f.amount.value)}</b> في دخل ${monthName(pfPayDate(start).slice(0, 7))}</span>`
     : `${ic('info')}<span>سيُسجَّل اللاعب <b style="color:var(--red)">دون دفع</b> وسيظهر ضمن المتأخرين</span>`;
 }
 /* تاريخ تسجيل الدفعة: تاريخ البداية، إلا إذا كانت في المستقبل فاليوم */
@@ -1240,8 +1232,7 @@ async function savePlayer(e, id) {
   if (db.players.some(p => p.name.trim() === name) && !(await ask(`يوجد لاعب باسم "${name}" بالفعل.\nهل تريد إضافته على أي حال؟`, { ok: 'نعم، أضفه' }))) return;
   const start = f.start.value || todayStr();
   const paid = f.paid.checked, months = Math.max(1, Number(f.months.value) || 1);
-  const end = paid ? (f.end.value || addMonths(start, months)) : addDays(start, -1);
-  if (paid && end <= start) { Sound.play('error'); ask('تاريخ نهاية الاشتراك يجب أن يكون بعد تاريخ البداية.', { ok: 'حسناً', cancel: null }); return; }
+  const end = paid ? addMonths(start, months) : addDays(start, -1);
   const p = { id: uid(), name, phone: f.phone.value.trim(), price: Number(f.price.value) || 0, start,
     end, notes: f.notes.value.trim(), created: todayStr() };
   db.players.push(p);
@@ -1264,8 +1255,6 @@ function openRenew(id) {
     <label>تاريخ الدفع</label><input name="date" type="date" value="${todayStr()}" required>
     ${st.k === 'late' ? `<label>الاشتراك الجديد يبدأ من</label>
       <select name="base"><option value="today">تاريخ الدفع (لا تُحتسب الأيام الماضية)</option><option value="end">تاريخ الانتهاء القديم ${showDate(p.end)}</option></select>` : ''}
-    <label>ينتهي الاشتراك الجديد في</label><input name="end" type="date" required>
-    <div class="fhint">يُحسب تلقائياً، ويمكنك تغييره ليوافق يوم التجديد المعتاد للاعب.</div>
     <div class="note" id="rnPrev"></div>
     <div class="actions"><button class="btn primary">${ic('check')} تأكيد الدفع</button><button type="button" class="btn ghost" onclick="closeModal()">إلغاء</button></div>
   </form>`);
@@ -1288,17 +1277,14 @@ function rnCalc(f, id, e) {
   const p = player(id), m = Number(f.months.value) || 1;
   const tn = e && e.target && e.target !== f ? e.target.name : '';
   if (!tn || tn === 'months') f.amount.value = p.price * m;
-  if (!tn || tn === 'months' || tn === 'date' || tn === 'base') f.end.value = rnNewEnd(f, p);
   document.querySelectorAll('#rnSeg button').forEach((b, i) => b.classList.toggle('on', [1, 2, 3, 6][i] === m));
-  const end = f.end.value || rnNewEnd(f, p), auto = end === rnNewEnd(f, p);
-  $('#rnPrev').innerHTML = `${ic('cal')}<span>سينتهي الاشتراك الجديد بتاريخ <b>${showDate(end)}</b>${auto ? '' : ' (تاريخ مخصّص)'}</span>`;
+  $('#rnPrev').innerHTML = `${ic('cal')}<span>سينتهي الاشتراك الجديد بتاريخ <b>${showDate(rnNewEnd(f, p))}</b></span>`;
 }
 function saveRenew(e, id) {
   e.preventDefault();
   const f = e.target, p = player(id);
   const months = Math.max(1, Number(f.months.value) || 1);
-  const newEnd = f.end.value || rnNewEnd(f, p);
-  if (newEnd <= (f.date.value || todayStr())) { Sound.play('error'); ask('تاريخ نهاية الاشتراك يجب أن يكون بعد تاريخ الدفع.', { ok: 'حسناً', cancel: null }); return; }
+  const newEnd = rnNewEnd(f, p);
   const amount = Number(f.amount.value) || 0;
   db.payments.push({ id: uid(), playerId: id, playerName: p.name, amount, date: f.date.value || todayStr(), months, note: 'تجديد', prevEnd: p.end });
   p.end = newEnd; delete p.lastReminded; delete p.stopped;
