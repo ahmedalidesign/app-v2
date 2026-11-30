@@ -828,8 +828,9 @@ function lastSyncText() {
 /* ================= نظام التحديثات =================
    لإصدار تحديث: غيّر APP_VERSION وأضف ملاحظاته في CHANGELOG، وارفع index.html
    مع version.json بنفس رقم الإصدار والملاحظات. "force": true يجعل التحديث إجبارياً. */
-const APP_VERSION = '2.8';
+const APP_VERSION = '2.9';
 const CHANGELOG = {
+  '2.9': ['بطاقات الرئيسية (لاعب، اشتراك ساري، متأخر) تفتح القائمة الخاصة بها مباشرة'],
   '2.8': ['اضغط على "المتبقي" أو بطاقة "متأخر" لعرض قائمة المتأخرين مباشرة'],
   '2.7': ['نسبة التحصيل في الرئيسية أصبحت تُحسب من عدد اللاعبين الذين دفعوا، مع المبلغ المتبقي على المتأخرين'],
   '2.6': ['تحديد تاريخ نهاية الاشتراك مباشرة، وتُحسب البداية تلقائياً', 'تعديل تاريخ انتهاء الاشتراك عند التجديد ليوافق يوم التجديد المعتاد'],
@@ -1011,7 +1012,7 @@ function renderHome() {
     </div>
     <div class="tiles">
       <div class="tile tap" onclick="showList('all')"><div class="ic teal">${ic('users')}</div><b>${ps.length}</b><small>لاعب</small></div>
-      <div class="tile"><div class="ic green">${ic('check')}</div><b>${active}</b><small>اشتراك ساري</small></div>
+      <div class="tile tap" onclick="showList('ok')"><div class="ic green">${ic('check')}</div><b>${active}</b><small>اشتراك ساري</small></div>
       <div class="tile tap" onclick="showList('late')"><div class="ic red">${ic('clock')}</div><b>${late.length}</b><small>متأخر</small></div>
     </div>
     ${!db.players.length ? `<div class="card welcome" style="margin-top:16px"><div class="ic lime">${ic('dumbbell')}</div><b>مرحباً بك 👋</b><div class="muted">ابدأ بإضافة أول لاعب، وسيتابع البرنامج الاشتراكات والدخل تلقائياً.</div><button class="btn primary" style="margin-top:16px" onclick="openPlayerForm()">${ic('plus')} إضافة أول لاعب</button></div>` : `
@@ -1024,7 +1025,8 @@ function renderHome() {
 
 function renderPlayers() {
   const counts = { all: 0, ok: 0, soon: 0, late: 0, stopped: 0 };
-  db.players.forEach(p => { const k = status(p).k; counts[k]++; if (k !== 'stopped') counts.all++; });
+  // "ساري" يشمل من ينتهي قريباً (اشتراكه ما زال مدفوعاً)، مثل بطاقة الرئيسية
+  db.players.forEach(p => { const k = status(p).k; counts[k]++; if (k === 'soon') counts.ok++; if (k !== 'stopped') counts.all++; });
   const chip = (k, t) => `<button class="${ui.filter === k ? 'on' : ''}" onclick="ui.filter='${k}';render()">${t} · ${counts[k]}</button>`;
   $('#app').innerHTML = `<div class="view">
     <div class="sec" style="margin-top:0"><h2>${H('users', 'teal', 'اللاعبين')} <span class="count">${counts.all}</span></h2>
@@ -1036,7 +1038,8 @@ function renderPlayers() {
 }
 function renderPlayerList() {
   const q = ui.q.trim().toLowerCase();
-  const list = db.players.filter(p => (ui.filter === 'all' ? (!p.stopped || q) : status(p).k === ui.filter) &&
+  const fk = p => { const k = status(p).k; return ui.filter === 'ok' ? (k === 'ok' || k === 'soon') : k === ui.filter; };
+  const list = db.players.filter(p => (ui.filter === 'all' ? (!p.stopped || q) : fk(p)) &&
     (!q || p.name.toLowerCase().includes(q) || String(p.phone || '').includes(q)));
   $('#plist').innerHTML = list.length ? `<div class="list">${sortPlayers(list).map(playerRow).join('')}</div>`
     : emptyBox(db.players.length ? 'search' : 'users', 'teal', db.players.length ? 'لا توجد نتائج' : 'لا يوجد لاعبون بعد. اضغط + لإضافة أول لاعب');
