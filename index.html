@@ -828,8 +828,9 @@ function lastSyncText() {
 /* ================= نظام التحديثات =================
    لإصدار تحديث: غيّر APP_VERSION وأضف ملاحظاته في CHANGELOG، وارفع index.html
    مع version.json بنفس رقم الإصدار والملاحظات. "force": true يجعل التحديث إجبارياً. */
-const APP_VERSION = '2.9';
+const APP_VERSION = '3.0';
 const CHANGELOG = {
+  '3.0': ['تعديل تاريخ نهاية الاشتراك بحرية لمدة أقل أو أكثر من شهر، دون تغيير تاريخ البداية'],
   '2.9': ['بطاقات الرئيسية (لاعب، اشتراك ساري، متأخر) تفتح القائمة الخاصة بها مباشرة'],
   '2.8': ['اضغط على "المتبقي" أو بطاقة "متأخر" لعرض قائمة المتأخرين مباشرة'],
   '2.7': ['نسبة التحصيل في الرئيسية أصبحت تُحسب من عدد اللاعبين الذين دفعوا، مع المبلغ المتبقي على المتأخرين'],
@@ -1192,7 +1193,7 @@ function openPlayerForm(id) {
         <div><label>بداية الاشتراك</label><input name="start" type="date" value="${t}" required></div>
         <div id="endBox"><label>نهاية الاشتراك</label><input name="end" type="date" value="${addMonths(t, 1)}"></div>
       </div>
-      <div class="fhint" id="pfHint">حدّد البداية أو النهاية، ويُحسب التاريخ الآخر تلقائياً.</div>
+      <div class="fhint" id="pfHint">النهاية تُحسب تلقائياً بعد شهر من البداية، ويمكنك تغييرها إذا كانت المدة أقل أو أكثر.</div>
       <div class="note" id="pfPrev"></div>
     `}
     <label>ملاحظات</label><input name="notes" value="${esc(p ? p.notes : '')}" placeholder="اختياري">
@@ -1206,16 +1207,16 @@ function pfCalc(f, e) {
   const tn = e && e.target && e.target !== f ? e.target.name : '';
   const m = Math.max(1, Number(f.months.value) || 1);
   if (!tn || tn === 'price' || tn === 'months') f.amount.value = (Number(f.price.value) || 0) * m;
-  // آخر تاريخ عدّله المستخدم هو الأساس: النهاية ← البداية = النهاية ناقص المدة
-  if (tn === 'end') { if (f.end.value) f.start.value = addMonths(f.end.value, -m); }
-  else if (!tn || tn === 'start' || tn === 'months') { if (f.start.value) f.end.value = addMonths(f.start.value, m); }
+  // النهاية تُحسب من البداية + المدة، ويمكن تعديلها يدوياً (مدة أقصر أو أطول) دون تغيير البداية
+  if (!tn || tn === 'start' || tn === 'months') { if (f.start.value) f.end.value = addMonths(f.start.value, m); }
   const paid = f.paid.checked;
   $('#paidBox').style.display = paid ? '' : 'none';
   $('#endBox').style.display = paid ? '' : 'none';
   $('#pfHint').style.display = paid ? '' : 'none';
   const start = f.start.value || todayStr(), end = f.end.value || addMonths(start, m);
+  const custom = end !== addMonths(start, m) && end > start ? ` (${daysWord(diffDays(end, start))})` : '';
   $('#pfPrev').innerHTML = paid
-    ? `${ic('info')}<span>الاشتراك من <b>${showDate(start)}</b> إلى <b>${showDate(end)}</b>، ويُسجَّل مبلغ <b>${money(f.amount.value)}</b> في دخل ${monthName(pfPayDate(start).slice(0, 7))}</span>`
+    ? `${ic('info')}<span>الاشتراك من <b>${showDate(start)}</b> إلى <b>${showDate(end)}</b>${custom}، ويُسجَّل مبلغ <b>${money(f.amount.value)}</b> في دخل ${monthName(pfPayDate(start).slice(0, 7))}</span>`
     : `${ic('info')}<span>سيُسجَّل اللاعب <b style="color:var(--red)">دون دفع</b> وسيظهر ضمن المتأخرين</span>`;
 }
 /* تاريخ تسجيل الدفعة: تاريخ البداية، إلا إذا كانت في المستقبل فاليوم */
