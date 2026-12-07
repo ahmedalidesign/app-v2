@@ -279,6 +279,10 @@ input.bad{border-color:var(--red)!important}
 .fhint.bad{color:#ff8a8a;font-weight:700;min-height:0}
 .fhint.bad:empty{display:none}
 .linkbtn.forgot{display:flex;margin:14px auto 0;color:var(--muted);font-weight:600}
+.wapick{margin-top:14px}
+.wapick .setrow{align-items:flex-start}
+.wapick .setrow .t small.pv{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;margin-top:3px;line-height:1.5}
+.wapick .best{display:inline-block;font-size:11px;font-weight:700;color:var(--accent);background:rgba(198,244,50,.12);border-radius:20px;padding:1px 8px;margin-right:6px;vertical-align:middle}
 .setrow .t b.acctmail{text-align:right;unicode-bidi:plaintext;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62vw}
 .sec .linkbtn.hint{font-size:12px;font-weight:600}
 .sec h2{white-space:nowrap}
@@ -362,7 +366,8 @@ const DEFAULTS = {
   notify: true,
   lastBackup: null,
   waLate: 'مرحباً {الاسم} 👋\nنودّ تذكيرك بأن اشتراكك في {الجيم} قد انتهى بتاريخ {التاريخ} (متأخر {الأيام}).\nقيمة التجديد {المبلغ} جنيه.\nبانتظارك 💪',
-  waSoon: 'مرحباً {الاسم} 👋\nنودّ تذكيرك بأن اشتراكك في {الجيم} سينتهي بتاريخ {التاريخ}.\nقيمة التجديد {المبلغ} جنيه.\nشكراً لك 💪'
+  waSoon: 'مرحباً {الاسم} 👋\nنودّ تذكيرك بأن اشتراكك في {الجيم} سينتهي بتاريخ {التاريخ}.\nقيمة التجديد {المبلغ} جنيه.\nشكراً لك 💪',
+  waPaid: 'مرحباً {الاسم} 👋\nتم تأكيد الدفع ✅\nالمبلغ: {المبلغ} جنيه، شكراً لك.\nاشتراكك في {الجيم} ساري حتى {التاريخ}.\nبالتوفيق 💪'
 };
 let db = load();
 let ui = { tab: 'home', filter: 'all', q: '', month: todayStr().slice(0, 7) };
@@ -993,8 +998,9 @@ try { if (NATIVE && NATIVE.driveStatus && NATIVE.driveUnlink && JSON.parse(NATIV
 /* ================= نظام التحديثات =================
    لإصدار تحديث: غيّر APP_VERSION وأضف ملاحظاته في CHANGELOG، وارفع index.html
    مع version.json بنفس رقم الإصدار والملاحظات. "force": true يجعل التحديث إجبارياً. */
-const APP_VERSION = '3.4';
+const APP_VERSION = '3.5';
 const CHANGELOG = {
+  '3.5': ['زر واتساب: اختر الرسالة التي تريد إرسالها (تأخير، تذكير، تأكيد دفع)', 'رسالة جديدة لتأكيد الدفع، ويمكنك تعديل نصها من الإعدادات'],
   '3.4': ['حساب بالبريد الإلكتروني: تُحفظ بياناتك تلقائياً على حسابك بعد كل تعديل', 'إذا حذفت التطبيق أو غيّرت الهاتف، سجّل الدخول وستعود كل بياناتك'],
   '3.3': ['استرجاع بياناتك من Google Drive بعد تثبيت التطبيق من جديد، ويستمر الحفظ التلقائي على الملف نفسه'],
   '3.2': ['الفترة التجريبية تبدأ من أول تشغيل على كل هاتف'],
@@ -1104,16 +1110,40 @@ function waPhone(phone) {
   else if (ph.length === 10 && ph.startsWith('1')) ph = '20' + ph;
   return ph;
 }
+/* أنواع رسائل واتساب: تأخير / تذكير / تأكيد دفع */
+const WA_KINDS = [
+  { k: 'late', key: 'waLate', title: 'تأخير', icon: 'alert', color: 'red' },
+  { k: 'soon', key: 'waSoon', title: 'تذكير', icon: 'cal', color: 'amber' },
+  { k: 'paid', key: 'waPaid', title: 'تأكيد دفع', icon: 'money', color: 'green' }
+];
+function waText(p, kind) {
+  const st = status(p);
+  const last = db.payments.filter(x => x.playerId === p.id).sort((a, b) => b.date.localeCompare(a.date))[0];
+  const amount = kind === 'paid' && last ? last.amount : p.price;
+  const tpl = db.settings[WA_KINDS.find(x => x.k === kind).key] || '';
+  return tpl.replace(/{الاسم}/g, p.name).replace(/{الجيم}/g, db.settings.gymName)
+    .replace(/{التاريخ}/g, showDate(p.end)).replace(/{المبلغ}/g, amount).replace(/{الأيام}/g, daysWord(st.days));
+}
+// المعاينة تتخطى سطر التحية الأول لأنه متكرر في كل الرسائل
+function waPreview(t) { const l = t.split('\n'); return l.length > 1 ? l.slice(1).join('\n') : t; }
 function sendWa(id) {
   const p = player(id); if (!p) return;
-  const ph = waPhone(p.phone);
-  if (!ph) { ask('لا يوجد رقم هاتف لهذا اللاعب.\nأضفه أولاً من "تعديل".', { ok: 'حسناً', cancel: null }); return; }
-  const st = status(p);
-  const tpl = st.k === 'late' ? db.settings.waLate : db.settings.waSoon;
-  const msg = tpl.replace(/{الاسم}/g, p.name).replace(/{الجيم}/g, db.settings.gymName)
-    .replace(/{التاريخ}/g, showDate(p.end)).replace(/{المبلغ}/g, p.price).replace(/{الأيام}/g, daysWord(st.days));
-  p.lastReminded = todayStr(); save(); Sound.play('whoosh');
-  openExt('https://wa.me/' + ph + '?text=' + encodeURIComponent(msg));
+  if (!waPhone(p.phone)) { ask('لا يوجد رقم هاتف لهذا اللاعب.\nأضفه أولاً من "تعديل".', { ok: 'حسناً', cancel: null }); return; }
+  const st = status(p), best = st.k === 'late' ? 'late' : st.k === 'soon' ? 'soon' : 'paid';
+  openModal(`<h3>${ic('wa')} رسالة واتساب</h3>
+    <div class="muted" style="font-size:13.5px;margin-top:4px">اختر الرسالة التي تريد إرسالها إلى <b style="color:var(--text)">${esc(p.name)}</b></div>
+    <div class="list wapick">${WA_KINDS.map(m => `<button class="setrow" onclick="sendWaKind('${id}','${m.k}')">
+      <div class="ic sm ${m.color}">${ic(m.icon)}</div>
+      <div class="t"><b>${m.title}${m.k === best ? ' <span class="best">مقترح</span>' : ''}</b><small class="pv">${esc(waPreview(waText(p, m.k)))}</small></div>
+    </button>`).join('')}</div>
+    <div class="muted" style="font-size:12px;margin-top:10px">يمكنك تعديل نص الرسائل من الإعدادات ← رسائل واتساب</div>`);
+}
+function sendWaKind(id, kind) {
+  const p = player(id); if (!p) return;
+  const msg = waText(p, kind);
+  if (kind !== 'paid') p.lastReminded = todayStr();
+  save(); closeModal(); Sound.play('whoosh');
+  openExt('https://wa.me/' + waPhone(p.phone) + '?text=' + encodeURIComponent(msg));
   setTimeout(render, 300);
 }
 
@@ -1144,7 +1174,7 @@ function playerRow(p) {
     <div class="side">
       <span class="pill ${st.k}">${st.label}</span>
       <div class="btns">
-        ${st.k === 'late' || st.k === 'soon' ? `<button class="iconbtn wa" onclick="event.stopPropagation();sendWa('${p.id}')" aria-label="تذكير واتساب">${ic('wa')}</button>` : ''}
+        ${p.phone && st.k !== 'stopped' ? `<button class="iconbtn wa" onclick="event.stopPropagation();sendWa('${p.id}')" aria-label="رسالة واتساب">${ic('wa')}</button>` : ''}
         <button class="iconbtn go" onclick="event.stopPropagation();openRenew('${p.id}')" aria-label="تجديد">${ic('renew')}</button>
       </div>
     </div>
@@ -1288,8 +1318,9 @@ function renderSettings() {
       </div>
       <div class="sub-h">رسائل واتساب</div>
       <label>للمتأخر</label><textarea name="waLate" rows="4">${esc(s.waLate)}</textarea>
-      <label>لاقتراب الانتهاء</label><textarea name="waSoon" rows="4">${esc(s.waSoon)}</textarea>
-      <div class="muted" style="font-size:12px;margin-top:8px">تُستبدل هذه الكلمات تلقائياً: {الاسم} {الجيم} {التاريخ} {المبلغ} {الأيام}</div>
+      <label>للتذكير (اقتراب الانتهاء)</label><textarea name="waSoon" rows="4">${esc(s.waSoon)}</textarea>
+      <label>لتأكيد الدفع</label><textarea name="waPaid" rows="4">${esc(s.waPaid)}</textarea>
+      <div class="muted" style="font-size:12px;margin-top:8px">تُستبدل هذه الكلمات تلقائياً: {الاسم} {الجيم} {التاريخ} {المبلغ} {الأيام}<br>في رسالة تأكيد الدفع: {المبلغ} هو آخر مبلغ دفعه اللاعب، و{التاريخ} هو تاريخ انتهاء اشتراكه الجديد.</div>
       <button class="btn primary full" style="margin-top:16px">${ic('check')} حفظ الإعدادات</button>
     </form>
 
@@ -1524,7 +1555,7 @@ function saveSettings(e) {
   e.preventDefault();
   const f = e.target;
   Object.assign(db.settings, { gymName: f.gymName.value.trim() || 'الجيم', defaultPrice: Number(f.defaultPrice.value) || 0,
-    soonDays: Math.max(0, Number(f.soonDays.value) || 0), waLate: f.waLate.value, waSoon: f.waSoon.value });
+    soonDays: Math.max(0, Number(f.soonDays.value) || 0), waLate: f.waLate.value, waSoon: f.waSoon.value, waPaid: f.waPaid.value });
   save(); render(); toast('تم حفظ الإعدادات'); Sound.play('success');
 }
 async function exportData(share) {
