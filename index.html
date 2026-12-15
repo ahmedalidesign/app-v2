@@ -330,8 +330,9 @@ input.bad{border-color:var(--red)!important}
 .eyebtn{flex:none;width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#cfe3a5;display:grid;place-items:center;cursor:pointer;position:relative;z-index:1}
 .eyebtn svg{width:20px;height:20px}
 .hero .amtrow .amt{white-space:nowrap;min-width:0}
-.hero .amt.masked{letter-spacing:4px}
-.hero .amt.masked small{letter-spacing:0}
+/* النجوم بتطلع فوق السطر، فبننزّلها لنص السطر */
+.stars{display:inline-block;letter-spacing:2px;transform:translateY(.28em);line-height:1}
+.hero .amt.masked .stars{letter-spacing:5px}
 .welcome-top{text-align:center;padding-top:4px}
 .welcome-top .logo{width:72px;height:72px;border-radius:24px;margin:0 auto 10px}
 .welcome-top .logo svg{width:40px;height:40px}
@@ -1056,8 +1057,9 @@ try { if (NATIVE && NATIVE.driveStatus && NATIVE.driveUnlink && JSON.parse(NATIV
 /* ================= نظام التحديثات =================
    لإصدار تحديث: غيّر APP_VERSION وأضف ملاحظاته في CHANGELOG، وارفع index.html
    مع version.json بنفس رقم الإصدار والملاحظات. "force": true يجعل التحديث إجبارياً. */
-const APP_VERSION = '3.6';
+const APP_VERSION = '3.7';
 const CHANGELOG = {
+  '3.7': ['إخفاء إجمالي الدخل يظهر الآن كنجوم ****'],
   '3.6': ['قفل البرنامج برمز سري من 4 أرقام (الإعدادات ← القفل والخصوصية)', 'زر العين في الرئيسية لإخفاء إجمالي الدخل'],
   '3.5': ['زر واتساب: اختر الرسالة التي تريد إرسالها (تأخير، تذكير، تأكيد دفع)', 'رسالة جديدة لتأكيد الدفع، ويمكنك تعديل نصها من الإعدادات'],
   '3.4': ['حساب بالبريد الإلكتروني: تُحفظ بياناتك تلقائياً على حسابك بعد كل تعديل', 'إذا حذفت التطبيق أو غيّرت الهاتف، سجّل الدخول وستعود كل بياناتك'],
@@ -1263,12 +1265,12 @@ function renderHome() {
     <div class="hero">
       <div class="lbl"><span>دخل شهر ${MONTHS[+ym.slice(5) - 1]}</span>${trend}</div>
       <div class="amtrow">
-        <div class="amt${hideT ? ' masked' : ''}">${hideT ? '••••' : num(inc)} <small>جنيه</small></div>
+        <div class="amt${hideT ? ' masked' : ''}">${hideT ? STARS : num(inc)} <small>جنيه</small></div>
         <button class="eyebtn" onclick="toggleTotal()" aria-label="${hideT ? 'إظهار الإجمالي' : 'إخفاء الإجمالي'}">${ic(hideT ? 'eye' : 'eyeOff')}</button>
       </div>
       <div class="prog"><i style="width:${pct}%"></i></div>
       <div class="sub">${!ps.length ? '<span>لا يوجد لاعبون بعد</span>' : late.length
-        ? `<span>دفع ${active} من ${ps.length} لاعبين (${pct}%)</span><button class="linkbtn" onclick="showList('late')">المتبقي ${hideT ? '••••' : money(lateMoney)} ${ic('chevL', 'xs')}</button>`
+        ? `<span>دفع ${active} من ${ps.length} لاعبين (${pct}%)</span><button class="linkbtn" onclick="showList('late')">المتبقي ${hideT ? STARS : money(lateMoney)} ${ic('chevL', 'xs')}</button>`
         : `<span>دفع جميع اللاعبين ✓</span><span>${ps.length} لاعب</span>`}</div>
     </div>
     <div class="tiles">
@@ -1277,7 +1279,7 @@ function renderHome() {
       <div class="tile tap" onclick="showList('late')"><div class="ic red">${ic('clock')}</div><b>${late.length}</b><small>متأخر</small></div>
     </div>
     ${!db.players.length ? `<div class="card welcome" style="margin-top:16px"><div class="ic lime">${ic('dumbbell')}</div><b>مرحباً بك 👋</b><div class="muted">ابدأ بإضافة أول لاعب، وسيتابع البرنامج الاشتراكات والدخل تلقائياً.</div><button class="btn primary" style="margin-top:16px" onclick="openPlayerForm()">${ic('plus')} إضافة أول لاعب</button>${!authRead() ? `<button class="btn full" style="margin-top:10px" onclick="openAccount('in')">${ic('cloud')} لديّ حساب: استرجاع بياناتي</button>` : ''}</div>` : `
-    <div class="sec"><h2>${H('alert', 'red', 'المتأخرون عن الدفع')} <span class="count red">${late.length}</span></h2>${late.length ? `<button class="linkbtn hint" onclick="showList('late')">المستحق ${hideT ? '••••' : money(lateMoney)}</button>` : ''}</div>
+    <div class="sec"><h2>${H('alert', 'red', 'المتأخرون عن الدفع')} <span class="count red">${late.length}</span></h2>${late.length ? `<button class="linkbtn hint" onclick="showList('late')">المستحق ${hideT ? STARS : money(lateMoney)}</button>` : ''}</div>
     ${late.length ? `<div class="list">${late.map(playerRow).join('')}</div>` : emptyBox('check', 'green', 'لا يوجد متأخرون، الجميع سدّدوا 👌')}
     <div class="sec"><h2>${H('hourglass', 'amber', 'ينتهي قريباً')} <span class="count amber">${soon.length}</span></h2><span class="hint">خلال ${db.settings.soonDays} أيام</span></div>
     ${soon.length ? `<div class="list">${soon.map(playerRow).join('')}</div>` : emptyBox('clock', 'amber', 'لا توجد اشتراكات تنتهي قريباً')}`}
@@ -1368,7 +1370,7 @@ function renderSettings() {
         ? row('lock', 'lime', 'تغيير الرمز السري', 'البرنامج مقفول برمز من 4 أرقام', 'pinChange()')
           + row('unlock', 'red', 'إلغاء القفل', 'فتح البرنامج بدون رمز', 'pinRemove()')
         : row('lock', 'lime', 'قفل البرنامج برمز سري', 'يُطلب رمز من 4 أرقام عند فتح البرنامج', 'pinSetup()')}
-      ${swRow('hideTotal', 'eyeOff', 'teal', 'إخفاء إجمالي الدخل', 'يظهر الإجمالي في الرئيسية كنقاط ••••', totalHidden())}
+      ${swRow('hideTotal', 'eyeOff', 'teal', 'إخفاء إجمالي الدخل', 'يظهر الإجمالي في الرئيسية كنجوم ****', totalHidden())}
     </div>
     ${pinOn() ? `<div class="note">${ic('info')}<span>${authRead() ? 'إذا نسيت الرمز، اضغط "نسيت الرمز؟" في شاشة القفل واكتب كلمة سر حسابك.' : 'لا يوجد حساب على هذا الهاتف، فإذا نسيت الرمز لن تستطيع إلغاءه. ننصحك بإنشاء حساب من الأعلى.'}</span></div>` : ''}
 
@@ -1867,7 +1869,7 @@ async function pinSetup() {
 function pinChange() { pinShow('verify', () => pinShow('set1', () => { render(); toast('تم تغيير الرمز السري'); Sound.play('success'); })); }
 function pinRemove() { pinShow('verify', () => { delete db.settings.pin; save(); render(); toast('تم إلغاء القفل'); Sound.play('success'); }); }
 // إخفاء إجمالي الدخل في الرئيسية (لكل هاتف على حدة)
-const HIDE_KEY = 'gymHideTotal';
+const HIDE_KEY = 'gymHideTotal', STARS = '<span class="stars">****</span>';
 function totalHidden() { try { return localStorage.getItem(HIDE_KEY) === '1'; } catch (e) { return false; } }
 function toggleTotal() {
   try { localStorage.setItem(HIDE_KEY, totalHidden() ? '0' : '1'); } catch (e) {}
