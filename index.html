@@ -306,6 +306,32 @@ input.bad{border-color:var(--red)!important}
   .wc .feat{display:none}
   .wc .lead{display:none}
 }
+/* الرمز السري */
+#pinlock{position:fixed;inset:0;z-index:55;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));text-align:center;overflow-y:auto}
+#pinlock[hidden]{display:none}
+.pinbox{width:100%;max-width:320px}
+.pinbox .logo{width:64px;height:64px;border-radius:20px;margin:0 auto 16px}
+.pinbox .logo svg{width:34px;height:34px}
+.pintitle{display:block;font-size:20px;font-weight:800}
+.pinsub{display:block;color:var(--muted);font-size:13px;margin-top:6px;line-height:1.7;min-height:1em}
+.pindots{display:flex;justify-content:center;gap:16px;margin:22px 0 6px;direction:ltr}
+.pindots i{width:15px;height:15px;border-radius:50%;border:2px solid var(--muted);transition:.15s}
+.pindots i.on{background:var(--accent);border-color:var(--accent);transform:scale(1.1)}
+.pindots.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.pinerr{color:#ff8a8a;font-weight:700;font-size:13px;min-height:20px}
+.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px;direction:ltr}
+.pinpad button{height:62px;border-radius:20px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:24px;font-weight:700;cursor:pointer;display:grid;place-items:center;transition:transform .08s,background .15s}
+.pinpad button:active{transform:scale(.94);background:var(--surface2)}
+.pinpad button.ghost{background:none;border-color:transparent}
+.pinpad button svg{width:26px;height:26px}
+.pinpad button:disabled{opacity:.4}
+.hero .amtrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.eyebtn{flex:none;width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#cfe3a5;display:grid;place-items:center;cursor:pointer;position:relative;z-index:1}
+.eyebtn svg{width:20px;height:20px}
+.hero .amtrow .amt{white-space:nowrap;min-width:0}
+.hero .amt.masked{letter-spacing:4px}
+.hero .amt.masked small{letter-spacing:0}
 .welcome-top{text-align:center;padding-top:4px}
 .welcome-top .logo{width:72px;height:72px;border-radius:24px;margin:0 auto 10px}
 .welcome-top .logo svg{width:40px;height:40px}
@@ -330,6 +356,32 @@ input.bad{border-color:var(--red)!important}
     <button class="btn primary full" onclick="checkLicense(true)">أعد المحاولة</button>
     <p class="muted" style="margin-top:22px;font-size:13px">بياناتك محفوظة على الهاتف ولن تُحذف.</p>
     <button class="btn full" onclick="exportData(true)">احصل على نسخة من بياناتك</button>
+  </div>
+</div>
+
+<!-- شاشة الرمز السري: تظهر عند فتح البرنامج إذا كان القفل مفعّلاً، وتُستخدم أيضاً لتعيين الرمز وتغييره -->
+<div id="pinlock" hidden>
+  <div class="pinbox">
+    <div class="logo"><svg class="i" viewBox="0 0 24 24"><g fill="currentColor" stroke="none" transform="translate(0 0.5)"><path d="M19.8 2l-8.2 6.7-1.21-1.04 3.6-2.08L9.41 1 8 2.41l2.74 2.74L5 8.46l-1.19 4.29L6.27 17 8 16l-2.03-3.5.35-1.3L9.5 13l.5 9h2l.5-10 8.5-8.5z"/><circle cx="5" cy="5" r="2"/></g></svg></div>
+    <div id="pinPadBox">
+      <b class="pintitle" id="pinTitle">أدخل الرمز السري</b>
+      <small class="pinsub" id="pinSub"></small>
+      <div class="pindots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+      <div class="pinerr" id="pinErr"></div>
+      <div class="pinpad" id="pinPad"></div>
+      <button class="linkbtn forgot" id="pinForgotBtn" onclick="pinForgot()">نسيت الرمز؟</button>
+      <button class="btn full" id="pinCancel" style="margin-top:14px" onclick="pinClose()">إلغاء</button>
+    </div>
+    <form id="pinForgotBox" hidden onsubmit="pinReset(event)">
+      <b class="pintitle">نسيت الرمز؟</b>
+      <small class="pinsub" id="pinFgText"></small>
+      <div id="pinFgForm">
+        <input type="password" name="pw" placeholder="كلمة سر الحساب" autocomplete="current-password" style="margin-top:16px">
+        <div class="fhint bad" id="pinFgErr"></div>
+        <button class="btn primary full" style="margin-top:12px" id="pinFgBtn">إلغاء الرمز السري</button>
+      </div>
+      <button type="button" class="btn full" style="margin-top:10px" onclick="pinBack()">رجوع</button>
+    </form>
   </div>
 </div>
 
@@ -446,6 +498,11 @@ const I = {
   note: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>',
   bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
   shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  unlock: '<rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>',
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff: '<path d="M3 3l18 18"/><path d="M10.6 5.1A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.7 8.3 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.5 4.5-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  backspace: '<path d="M21 5H8l-6 7 6 7h13a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m11 9 6 6M17 9l-6 6"/>',
   sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   hourglass: '<path d="M7 3h10M7 21h10M8 3v3a4 4 0 0 0 8 0V3M8 21v-3a4 4 0 0 1 8 0v3"/>',
   receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
@@ -686,6 +743,7 @@ async function sysNotify(title, body, tag) {
 }
 async function setToggle(key, el) {
   const v = el.checked;
+  if (key === 'hideTotal') { if (v !== totalHidden()) toggleTotal(); toast(v ? 'تم إخفاء الإجمالي' : 'تم إظهار الإجمالي'); return; }
   if (key === 'notify' && v && NATIVE) {
     if (!(await nativeNotifyPermission())) {
       el.checked = false; Sound.play('error');
@@ -998,8 +1056,9 @@ try { if (NATIVE && NATIVE.driveStatus && NATIVE.driveUnlink && JSON.parse(NATIV
 /* ================= نظام التحديثات =================
    لإصدار تحديث: غيّر APP_VERSION وأضف ملاحظاته في CHANGELOG، وارفع index.html
    مع version.json بنفس رقم الإصدار والملاحظات. "force": true يجعل التحديث إجبارياً. */
-const APP_VERSION = '3.5';
+const APP_VERSION = '3.6';
 const CHANGELOG = {
+  '3.6': ['قفل البرنامج برمز سري من 4 أرقام (الإعدادات ← القفل والخصوصية)', 'زر العين في الرئيسية لإخفاء إجمالي الدخل'],
   '3.5': ['زر واتساب: اختر الرسالة التي تريد إرسالها (تأخير، تذكير، تأكيد دفع)', 'رسالة جديدة لتأكيد الدفع، ويمكنك تعديل نصها من الإعدادات'],
   '3.4': ['حساب بالبريد الإلكتروني: تُحفظ بياناتك تلقائياً على حسابك بعد كل تعديل', 'إذا حذفت التطبيق أو غيّرت الهاتف، سجّل الدخول وستعود كل بياناتك'],
   '3.3': ['استرجاع بياناتك من Google Drive بعد تثبيت التطبيق من جديد، ويستمر الحفظ التلقائي على الملف نفسه'],
@@ -1191,7 +1250,7 @@ function renderHome() {
   // نسبة التحصيل = اللاعبون الذين اشتراكهم مدفوع ÷ كل اللاعبين النشطين (المتأخر يُنقصها)
   const pct = ps.length ? Math.floor(active / ps.length * 100) : 0;
   const lateMoney = late.reduce((s, p) => s + Number(p.price || 0), 0);
-  const needBackup = ps.length && !authRead();
+  const needBackup = ps.length && !authRead(), hideT = totalHidden();
   let trend = '';
   if (prev > 0) {
     const ch = Math.round((inc - prev) / prev * 100);
@@ -1203,10 +1262,13 @@ function renderHome() {
     ${needBackup ? `<div class="banner">${ic('alert')}<div class="t">بياناتك محفوظة على هذا الهاتف فقط</div><button onclick="openAccount('up')">احفظها على حسابك</button></div>` : ''}
     <div class="hero">
       <div class="lbl"><span>دخل شهر ${MONTHS[+ym.slice(5) - 1]}</span>${trend}</div>
-      <div class="amt">${num(inc)} <small>جنيه</small></div>
+      <div class="amtrow">
+        <div class="amt${hideT ? ' masked' : ''}">${hideT ? '••••' : num(inc)} <small>جنيه</small></div>
+        <button class="eyebtn" onclick="toggleTotal()" aria-label="${hideT ? 'إظهار الإجمالي' : 'إخفاء الإجمالي'}">${ic(hideT ? 'eye' : 'eyeOff')}</button>
+      </div>
       <div class="prog"><i style="width:${pct}%"></i></div>
       <div class="sub">${!ps.length ? '<span>لا يوجد لاعبون بعد</span>' : late.length
-        ? `<span>دفع ${active} من ${ps.length} لاعبين (${pct}%)</span><button class="linkbtn" onclick="showList('late')">المتبقي ${money(lateMoney)} ${ic('chevL', 'xs')}</button>`
+        ? `<span>دفع ${active} من ${ps.length} لاعبين (${pct}%)</span><button class="linkbtn" onclick="showList('late')">المتبقي ${hideT ? '••••' : money(lateMoney)} ${ic('chevL', 'xs')}</button>`
         : `<span>دفع جميع اللاعبين ✓</span><span>${ps.length} لاعب</span>`}</div>
     </div>
     <div class="tiles">
@@ -1215,7 +1277,7 @@ function renderHome() {
       <div class="tile tap" onclick="showList('late')"><div class="ic red">${ic('clock')}</div><b>${late.length}</b><small>متأخر</small></div>
     </div>
     ${!db.players.length ? `<div class="card welcome" style="margin-top:16px"><div class="ic lime">${ic('dumbbell')}</div><b>مرحباً بك 👋</b><div class="muted">ابدأ بإضافة أول لاعب، وسيتابع البرنامج الاشتراكات والدخل تلقائياً.</div><button class="btn primary" style="margin-top:16px" onclick="openPlayerForm()">${ic('plus')} إضافة أول لاعب</button>${!authRead() ? `<button class="btn full" style="margin-top:10px" onclick="openAccount('in')">${ic('cloud')} لديّ حساب: استرجاع بياناتي</button>` : ''}</div>` : `
-    <div class="sec"><h2>${H('alert', 'red', 'المتأخرون عن الدفع')} <span class="count red">${late.length}</span></h2>${late.length ? `<button class="linkbtn hint" onclick="showList('late')">المستحق ${money(lateMoney)}</button>` : ''}</div>
+    <div class="sec"><h2>${H('alert', 'red', 'المتأخرون عن الدفع')} <span class="count red">${late.length}</span></h2>${late.length ? `<button class="linkbtn hint" onclick="showList('late')">المستحق ${hideT ? '••••' : money(lateMoney)}</button>` : ''}</div>
     ${late.length ? `<div class="list">${late.map(playerRow).join('')}</div>` : emptyBox('check', 'green', 'لا يوجد متأخرون، الجميع سدّدوا 👌')}
     <div class="sec"><h2>${H('hourglass', 'amber', 'ينتهي قريباً')} <span class="count amber">${soon.length}</span></h2><span class="hint">خلال ${db.settings.soonDays} أيام</span></div>
     ${soon.length ? `<div class="list">${soon.map(playerRow).join('')}</div>` : emptyBox('clock', 'amber', 'لا توجد اشتراكات تنتهي قريباً')}`}
@@ -1299,6 +1361,16 @@ function renderSettings() {
     <div class="note">${ic('info')}<span>${acct
       ? 'بياناتك تُحفظ تلقائياً على حسابك بعد كل تعديل. إذا حذفت التطبيق أو غيّرت الهاتف، ثبّته وسجّل الدخول بالبريد نفسه وستعود كل بياناتك.'
       : 'البيانات محفوظة على هذا الهاتف فقط. أنشئ حساباً بالبريد الإلكتروني لتُحفظ تلقائياً وتعود إليك إذا حذفت التطبيق أو غيّرت الهاتف.'}</span></div>
+
+    <div class="sec"><h2>${H('lock', 'lime', 'القفل والخصوصية')}</h2></div>
+    <div class="list">
+      ${pinOn()
+        ? row('lock', 'lime', 'تغيير الرمز السري', 'البرنامج مقفول برمز من 4 أرقام', 'pinChange()')
+          + row('unlock', 'red', 'إلغاء القفل', 'فتح البرنامج بدون رمز', 'pinRemove()')
+        : row('lock', 'lime', 'قفل البرنامج برمز سري', 'يُطلب رمز من 4 أرقام عند فتح البرنامج', 'pinSetup()')}
+      ${swRow('hideTotal', 'eyeOff', 'teal', 'إخفاء إجمالي الدخل', 'يظهر الإجمالي في الرئيسية كنقاط ••••', totalHidden())}
+    </div>
+    ${pinOn() ? `<div class="note">${ic('info')}<span>${authRead() ? 'إذا نسيت الرمز، اضغط "نسيت الرمز؟" في شاشة القفل واكتب كلمة سر حسابك.' : 'لا يوجد حساب على هذا الهاتف، فإذا نسيت الرمز لن تستطيع إلغاءه. ننصحك بإنشاء حساب من الأعلى.'}</span></div>` : ''}
 
     <div class="sec"><h2>${H('bell', 'amber', 'الأصوات والإشعارات')}</h2></div>
     <div class="list">
@@ -1664,11 +1736,143 @@ syncTrialStart();
 applyLicense(licRead());
 const licReady = checkLicense();
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) return;
-  autoSnapshot(); checkLicense(); render(); dailyAlert(); cloudSync();
-  if (!$('#modal').classList.contains('open')) checkUpdate();
+  if (document.hidden) { pinHiddenAt = Date.now(); return; }
+  // رجع للبرنامج بعد دقيقة أو أكثر: نطلب الرمز السري تاني
+  if (pinHiddenAt && Date.now() - pinHiddenAt >= PIN_RELOCK_MS) pinLockNow();
+  autoSnapshot(); checkLicense(); render(); cloudSync();
+  afterPin(() => { dailyAlert(); if (!$('#modal').classList.contains('open')) checkUpdate(); });
 });
 setInterval(checkLicense, 30 * 60 * 1000);
+
+/* ================= الرمز السري =================
+   رمز من 4 أرقام يُطلب عند فتح البرنامج، وعند الرجوع إليه بعد دقيقة أو أكثر في الخلفية.
+   يُحفظ في الإعدادات كبصمة (hash) لا كرقم، وإذا نُسي يُلغى بكلمة سر الحساب. */
+const PIN_LEN = 4, PIN_RELOCK_MS = 60 * 1000;
+let pinState = { mode: '', buf: '', first: '', done: null, fails: 0, waitUntil: 0 };
+let pinHiddenAt = 0, pinAfter = [];
+function pinOn() { return !!(db.settings.pin && db.settings.pin.h); }
+function pinLocked() { return !$('#pinlock').hidden && pinState.mode === 'unlock'; }
+async function pinHash(pin, salt) {
+  const txt = salt + ':' + pin;
+  try {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  } catch (e) { // احتياطي لو المتصفح مش بيدعم crypto.subtle
+    let h = 5381; for (let i = 0; i < txt.length; i++) h = (h * 33 + txt.charCodeAt(i)) >>> 0;
+    return 'x' + h.toString(16);
+  }
+}
+const PIN_TEXT = {
+  unlock: ['أدخل الرمز السري', ''],
+  verify: ['أدخل الرمز الحالي', ''],
+  set1: ['اختر رمزاً سرياً', 'رمز من 4 أرقام يُطلب عند فتح البرنامج'],
+  set2: ['أعد إدخال الرمز', 'للتأكيد']
+};
+function pinShow(mode, done) {
+  pinState.mode = mode; pinState.buf = ''; pinState.done = done || null;
+  if (mode !== 'set2') pinState.first = '';
+  const [t, s] = PIN_TEXT[mode];
+  $('#pinTitle').textContent = t;
+  $('#pinSub').textContent = mode === 'unlock' ? db.settings.gymName : s;
+  $('#pinErr').textContent = '';
+  $('#pinCancel').hidden = mode === 'unlock';
+  $('#pinForgotBtn').hidden = !(mode === 'unlock' || mode === 'verify');
+  $('#pinPadBox').hidden = false; $('#pinForgotBox').hidden = true;
+  if (!$('#pinPad').children.length) {
+    $('#pinPad').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" onclick="pinKey('${n}')">${n}</button>`).join('')
+      + `<button type="button" class="ghost" tabindex="-1" aria-hidden="true"></button><button type="button" onclick="pinKey('0')">0</button>`
+      + `<button type="button" class="ghost" onclick="pinDel()" aria-label="حذف">${ic('backspace')}</button>`;
+  }
+  pinDots(); $('#pinlock').hidden = false;
+}
+function pinDots() { document.querySelectorAll('#pinDots i').forEach((d, i) => d.classList.toggle('on', i < pinState.buf.length)); }
+function pinKey(d) {
+  if (Date.now() < pinState.waitUntil || pinState.buf.length >= PIN_LEN) return;
+  pinState.buf += d; pinDots(); buzz(8); Sound.play('tap');
+  if (pinState.buf.length === PIN_LEN) setTimeout(pinSubmit, 120);
+}
+function pinDel() { pinState.buf = pinState.buf.slice(0, -1); pinDots(); }
+function pinWrong(msg) {
+  const dots = $('#pinDots');
+  dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake');
+  $('#pinErr').textContent = msg; Sound.play('error'); buzz([40, 50, 40]);
+  pinState.buf = ''; setTimeout(pinDots, 250);
+}
+async function pinSubmit() {
+  const st = pinState, pin = st.buf;
+  if (st.mode === 'unlock' || st.mode === 'verify') {
+    const p = db.settings.pin;
+    if (p && await pinHash(pin, p.s) === p.h) { st.fails = 0; pinFinish(); return; }
+    st.fails++;
+    if (st.fails >= 5) {
+      st.fails = 0; st.waitUntil = Date.now() + 30000; pinWrong('محاولات كثيرة. انتظر 30 ثانية');
+      setTimeout(() => { if (!$('#pinlock').hidden) $('#pinErr').textContent = ''; }, 30000);
+    } else pinWrong('الرمز غير صحيح');
+    return;
+  }
+  if (st.mode === 'set1') { const first = pin; pinShow('set2', st.done); pinState.first = first; return; }
+  if (st.mode === 'set2') {
+    if (pin !== st.first) { pinShow('set1', st.done); pinWrong('الرمزان غير متطابقين، حاول مرة أخرى'); return; }
+    const s = uid();
+    db.settings.pin = { h: await pinHash(pin, s), s };
+    save(); pinFinish();
+  }
+}
+function pinFinish() {
+  const done = pinState.done, wasUnlock = pinState.mode === 'unlock';
+  $('#pinlock').hidden = true; pinState.mode = ''; pinState.buf = '';
+  if (done) done();
+  if (wasUnlock) { const q = pinAfter; pinAfter = []; q.forEach(f => { try { f(); } catch (e) {} }); }
+}
+function pinClose() { if (pinState.mode === 'unlock') return; $('#pinlock').hidden = true; pinState.mode = ''; }
+// يشغّل الدالة الآن، أو بعد فتح القفل إذا كان البرنامج مقفولاً
+function afterPin(f) { if (pinLocked()) pinAfter.push(f); else f(); }
+function pinLockNow() { if (pinOn() && !pinLocked()) { closeModal(); pinShow('unlock'); } }
+document.addEventListener('keydown', e => {
+  if ($('#pinlock').hidden || !$('#pinForgotBox').hidden) return;
+  if (/^[0-9]$/.test(e.key)) pinKey(e.key);
+  else if (e.key === 'Backspace') pinDel();
+  else if (e.key === 'Escape') pinClose();
+});
+// نسيت الرمز: يُلغى بكلمة سر الحساب (البريد الإلكتروني)
+function pinForgot() {
+  const a = authRead();
+  $('#pinPadBox').hidden = true; $('#pinForgotBox').hidden = false;
+  $('#pinFgErr').textContent = '';
+  $('#pinFgForm').hidden = !a;
+  $('#pinFgText').innerHTML = a
+    ? `اكتب كلمة سر حسابك <b dir="ltr" style="color:var(--text)">${esc(a.email)}</b> لإلغاء الرمز، ثم يمكنك اختيار رمز جديد من الإعدادات.`
+    : 'لا يوجد حساب مسجّل على هذا الهاتف، لذلك لا يمكن إلغاء الرمز. تواصل مع المطوّر.';
+  if (a) setTimeout(() => $('#pinForgotBox').pw.focus(), 50);
+}
+function pinBack() { $('#pinForgotBox').hidden = true; $('#pinPadBox').hidden = false; }
+async function pinReset(e) {
+  e.preventDefault();
+  const a = authRead(), f = e.target, btn = $('#pinFgBtn');
+  if (!a) return;
+  if (!f.pw.value) { $('#pinFgErr').textContent = 'اكتب كلمة السر.'; return; }
+  btn.disabled = true; $('#pinFgErr').textContent = '';
+  try {
+    await fbAuth('signInWithPassword', { email: a.email, password: f.pw.value, returnSecureToken: true });
+    delete db.settings.pin; save(); f.pw.value = '';
+    pinFinish(); render(); toast('تم إلغاء الرمز السري'); Sound.play('success');
+  } catch (err) { $('#pinFgErr').textContent = authErr(err.message); Sound.play('error'); }
+  btn.disabled = false;
+}
+// من الإعدادات
+async function pinSetup() {
+  if (!authRead() && !(await ask('لم تُنشئ حساباً بعد.\nإذا نسيت الرمز السري فلن تستطيع فتح البرنامج. ننصحك بإنشاء حساب أولاً، لأنه يتيح لك إلغاء الرمز بكلمة سر الحساب.', { ok: 'متابعة بدون حساب', cancel: 'إلغاء' }))) return;
+  pinShow('set1', () => { render(); toast('تم تفعيل القفل بالرمز السري'); Sound.play('success'); });
+}
+function pinChange() { pinShow('verify', () => pinShow('set1', () => { render(); toast('تم تغيير الرمز السري'); Sound.play('success'); })); }
+function pinRemove() { pinShow('verify', () => { delete db.settings.pin; save(); render(); toast('تم إلغاء القفل'); Sound.play('success'); }); }
+// إخفاء إجمالي الدخل في الرئيسية (لكل هاتف على حدة)
+const HIDE_KEY = 'gymHideTotal';
+function totalHidden() { try { return localStorage.getItem(HIDE_KEY) === '1'; } catch (e) { return false; } }
+function toggleTotal() {
+  try { localStorage.setItem(HIDE_KEY, totalHidden() ? '0' : '1'); } catch (e) {}
+  Sound.play('tap'); buzz(10); render();
+}
 
 /* ================= التشغيل ================= */
 function go(tab) { ui.tab = tab; closeModal(); render(); window.scrollTo(0, 0); }
@@ -1676,6 +1880,11 @@ function go(tab) { ui.tab = tab; closeModal(); render(); window.scrollTo(0, 0); 
 function showList(filter) { ui.filter = filter; ui.q = ''; Sound.play('tap'); go('players'); }
 // زر الرجوع في الأندرويد: يقفل النوافذ الأول، وبعدها يرجع للرئيسية، وبعدها يخرج
 window.appBack = function () {
+  if (!$('#pinlock').hidden) {
+    if (pinLocked()) return false; // شاشة الرمز عند الفتح: زر الرجوع يخرج من التطبيق
+    if (!$('#pinForgotBox').hidden) pinBack(); else pinClose();
+    return true;
+  }
   if ($('#dlg').classList.contains('open')) { ($('#dlgNo') || $('#dlgOk')).click(); return true; }
   if ($('#modal').classList.contains('open')) { if (!forceModal) closeModal(); return true; }
   if ($('#inotif').classList.contains('show')) { hideInNotif(); return true; }
@@ -1684,6 +1893,7 @@ window.appBack = function () {
 };
 document.querySelectorAll('nav.tabs button[data-tab]').forEach(b => b.addEventListener('click', () => { if (b.dataset.tab === 'players' && ui.tab !== 'players') ui.filter = 'all'; go(b.dataset.tab); }));
 $('#splashName').textContent = db.settings.gymName;
+if (pinOn()) pinShow('unlock');
 autoSnapshot();
 render();
 syncSummary();
@@ -1691,10 +1901,12 @@ cloudSync();
 setTimeout(async () => {
   const s = $('#splash'); s.style.opacity = 0; setTimeout(() => s.remove(), 450);
   await Promise.race([licReady, new Promise(r => setTimeout(r, 1500))]);
-  if (!$('#lock').hidden) return;
-  if (!db.settings.welcomed) { db.settings.seenVersion = APP_VERSION; save(); openWelcome(); }
-  else if (!whatsNew()) setTimeout(dailyAlert, 400);
-  setTimeout(() => { if (!$('#modal').classList.contains('open')) checkUpdate(); }, 2500);
+  afterPin(() => {
+    if (!$('#lock').hidden) return;
+    if (!db.settings.welcomed) { db.settings.seenVersion = APP_VERSION; save(); openWelcome(); }
+    else if (!whatsNew()) setTimeout(dailyAlert, 400);
+    setTimeout(() => { if (!$('#modal').classList.contains('open')) checkUpdate(); }, 2500);
+  });
 }, 900);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').then(() => { if (db.settings.notify) registerPeriodic(); }).catch(() => {});
